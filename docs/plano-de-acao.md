@@ -56,10 +56,10 @@ A tela final oferece **Jogar a outra escolha**. A defesa e as condições inicia
 
 ## M1 · Primeiro lance jogável
 
-- [ ] **SZ-04** Definir estado inicial, comandos válidos, eventos, resultado e versões de regras e conteúdo. Separar o sorteio do adversário dos sorteios narrativos. Registrar o instante de uma ação em passos fixos da simulação, independentemente da taxa de quadros.
-- [ ] **SZ-05** Criar a cena do treino e duas leituras defensivas. Mostrar riscos antes de decidir e explicar depois qual parte do resultado veio da preparação, da escolha em campo e da execução. Incluir uma reação cômica do novato que varie conforme o treino.
-- [ ] **SZ-06** Prototipar o campo em PixiJS 8 com rotas, movimentação, bola e câmera. Usar toque e teclado. Oferecer modo pausado, movimento reduzido e alvos identificáveis sem depender de cores. Comparar com SVG se o custo gráfico ou a compatibilidade prejudicarem a experiência. Testar pixel art e alvos de toque com o campo inteiro visível na vertical.
-- [ ] **SZ-07** Mostrar o desfecho, a reação do novato e a revanche. Salvar o ponto anterior ao treino e preservar o resultado original.
+- [x] **SZ-04** Definir estado inicial, comandos válidos, eventos, resultado e versões de regras e conteúdo. Separar o sorteio do adversário dos sorteios narrativos. Registrar o instante de uma ação em passos fixos da simulação, independentemente da taxa de quadros.
+- [x] **SZ-05** Criar a cena do treino e duas leituras defensivas. Mostrar riscos antes de decidir e explicar depois qual parte do resultado veio da preparação, da escolha em campo e da execução. Incluir uma reação cômica do novato que varie conforme o treino.
+- [x] **SZ-06** Prototipar o campo em PixiJS 8 com rotas, movimentação, bola e câmera. Usar toque e teclado. Oferecer modo pausado, movimento reduzido e alvos identificáveis sem depender de cores. Comparar com SVG se o custo gráfico ou a compatibilidade prejudicarem a experiência. Testar pixel art e alvos de toque com o campo inteiro visível na vertical.
+- [x] **SZ-07** Mostrar o desfecho, a reação do novato e a revanche. Salvar o ponto anterior ao treino e preservar o resultado original.
 
 **Aceite técnico.** A mesma sequência de entradas produz o mesmo resultado em testes e navegador. A animação nunca decide o placar. Medir em Android intermediário e Safari no iPhone. Buscar 30 FPS sustentados no modo econômico e até 3 MB transferidos na primeira experiência. Registrar dispositivo, navegador, medição e desvios. Se faltar hardware, identificar a lacuna antes de declarar compatibilidade.
 

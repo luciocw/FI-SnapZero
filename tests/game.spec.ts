@@ -5,3 +5,44 @@ test("start", async ({ page }) => {
     page.getByRole("heading", { name: /Snap Zero/i }).first(),
   ).toBeVisible();
 });
+
+test('training, timing and branch replay',async({page})=>{
+ await page.goto('/?lang=pt-BR')
+ await page.locator('.cyan').click()
+ await page.locator('.row button').first().click()
+ await page.getByText(/Manual/).click()
+ await page.locator('input[type=range]').fill('50')
+ await page.keyboard.press('1')
+ await expect(page.getByText(/Treino aplicado/)).toBeVisible()
+ await page.getByText(/outro treino/).click()
+ await page.locator('input[type=range]').fill('50')
+ await page.keyboard.press('1')
+ await expect(page.getByText(/improvisada/)).toBeVisible()
+ await expect(page.getByText(/Anterior/)).toBeVisible()
+ await page.reload()
+ await expect(page.locator('.cyan')).toContainText('PTS')
+})
+
+test('guest gates long career, resumes express, ends and exports',async({page})=>{
+ await page.goto('/?lang=en')
+ await page.locator('.purple').click()
+ await expect(page.getByText(/Sign in/)).toBeVisible()
+ await page.getByText('Play express').click()
+ await page.locator('input').fill('Scout')
+ await page.getByText(/Draft/).click()
+ for(let i=0;i<3;i++){
+ if(i===1){
+ await page.reload()
+ await page.getByText(/Resume/).click()
+ }
+ await page.locator('.row button').first().click()
+ await page.locator('.row button').last().click()
+ if(i<2){await page.getByText(/Continue/).waitFor();if(!i)continue;await page.getByText(/Continue/).click()}
+ }
+ await expect(page.getByText(/Share/)).toBeVisible()
+ await page.locator('nav button').click()
+ await page.getByText('My careers').click()
+ await expect(page.getByText(/Scout/)).toBeVisible()
+ const [d]=await Promise.all([page.waitForEvent('download'),page.getByText(/↓ JSON/).click()])
+ expect(d.suggestedFilename()).toBe('snap-zero.json')
+})

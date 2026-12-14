@@ -35,3 +35,9 @@ O primeiro alvo de teste é Chromium em 375 × 812 com toque e desktop. Validar 
 ## Continuidade
 
 O simulador anterior guarda uma carreira JSON v3 e recordes por posição. As chaves fi_career_sim_v3 e fi_career_sim_best pertencem à versão anterior. Ela usa decisões anuais, cenas encadeadas, estatísticas por posição e três idiomas. Seus testes cobrem seleção, motor, persistência e paridade do conteúdo. A nova simulação implementa regras e cenas próprias. Manter a versão antiga disponível para concluir carreiras incompatíveis. Nenhum código ou ativo privado faz parte da distribuição.
+
+### Protótipo jogável
+
+Na tela inicial, selecione o Expresso ou o desafio diário. Escolha uma jogada no treino e observe o lado marcado com **!**. Escolha um dos dois botões quando a barra estiver no verde. No teclado, use 1 e 2. As setas ajustam o instante manualmente. Compare o desfecho repetindo com o outro treino.
+
+O protótipo usa IndexedDB local, sem sincronização. Para levar uma carreira a outro dispositivo, exporte o JSON em Minhas carreiras. O modo completo depende do aplicativo anfitrião da FI. O relógio de jogo, o equilíbrio e a duração de cada modo ainda estão em teste.
