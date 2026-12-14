@@ -1,6 +1,28 @@
-# Plano de ação do FI Snap Zero
+# Plano de ação do Snap Zero
 
 **Estado em 14/12/2026** — planejamento. As caixas representam trabalho futuro. Prazos, metas e escopo por versão são propostas para validar durante o desenvolvimento.
+
+## Decisões de produto
+
+As 13 escolhas abaixo foram confirmadas em 14/12/2026.
+
+| # | Tema | Decisão |
+|---|---|---|
+| 1 | Repositório | Manter FI-SnapZero público para facilitar a integração com a Fantasy Intel. |
+| 2 | Nome oficial | Snap Zero |
+| 3 | Franquias | Cidades e abreviações reais, cores inspiradas nas franquias e escudos originais. |
+| 4 | Atletas | Todos fictícios, com atributos e estatísticas inspirados em dados reais. |
+| 5 | Realismo | Estatísticas plausíveis, dificuldade equilibrada e espaço para surpresas. |
+| 6 | Duração | Expresso em 5–10 minutos. Completo em 45–90 minutos com salvamento automático. |
+| 7 | Controle | Ler a defesa e escolher rotas, alvos, direção e momento de agir nos lances decisivos. |
+| 8 | Narrativa | Humor e situações absurdas frequentes nos bastidores, preservando a lógica esportiva em campo. |
+| 9 | Arte | Pixel art esportiva com o Breakaway como referência e arte original para o Snap Zero. |
+| 10 | Tela | Celular sempre na vertical, inclusive em campo. Interface adaptada ao desktop. |
+| 11 | Idiomas | Português do Brasil, inglês e espanhol, com adaptação das piadas e dos diálogos. |
+| 12 | Acesso | Expresso sem login. Completo exclusivo para quem entrar com uma conta gratuita da Fantasy Intel. |
+| 13 | Custos | Jogo gratuito, sem anúncios, monetização ou gastos adicionais de infraestrutura. |
+
+
 
 ## O que queremos descobrir primeiro
 
@@ -35,8 +57,8 @@ A tela final oferece **Jogar a outra escolha**. A defesa e as condições inicia
 ## M1 · Primeiro lance jogável
 
 - [ ] **SZ-04** Definir estado inicial, comandos válidos, eventos, resultado e versões de regras e conteúdo. Separar o sorteio do adversário dos sorteios narrativos. Registrar o instante de uma ação em passos fixos da simulação, independentemente da taxa de quadros.
-- [ ] **SZ-05** Criar a cena do treino e duas leituras defensivas. Mostrar riscos antes de decidir e explicar depois qual parte do resultado veio da preparação, da escolha em campo e da execução.
-- [ ] **SZ-06** Prototipar o campo em PixiJS 8 com rotas, movimentação, bola e câmera. Usar toque e teclado. Oferecer modo pausado, movimento reduzido e alvos identificáveis sem depender de cores. Comparar com SVG se o custo gráfico ou a compatibilidade prejudicarem a experiência.
+- [ ] **SZ-05** Criar a cena do treino e duas leituras defensivas. Mostrar riscos antes de decidir e explicar depois qual parte do resultado veio da preparação, da escolha em campo e da execução. Incluir uma reação cômica do novato que varie conforme o treino.
+- [ ] **SZ-06** Prototipar o campo em PixiJS 8 com rotas, movimentação, bola e câmera. Usar toque e teclado. Oferecer modo pausado, movimento reduzido e alvos identificáveis sem depender de cores. Comparar com SVG se o custo gráfico ou a compatibilidade prejudicarem a experiência. Testar pixel art e alvos de toque com o campo inteiro visível na vertical.
 - [ ] **SZ-07** Mostrar o desfecho, a reação do novato e a revanche. Salvar o ponto anterior ao treino e preservar o resultado original.
 
 **Aceite técnico.** A mesma sequência de entradas produz o mesmo resultado em testes e navegador. A animação nunca decide o placar. Medir em Android intermediário e Safari no iPhone. Buscar 30 FPS sustentados no modo econômico e até 3 MB transferidos na primeira experiência. Registrar dispositivo, navegador, medição e desvios. Se faltar hardware, identificar a lacuna antes de declarar compatibilidade.
@@ -45,7 +67,7 @@ A tela final oferece **Jogar a outra escolha**. A defesa e as condições inicia
 
 ## M2 · Carreira curta e persistência
 
-- [ ] **SZ-08** Montar uma carreira de três temporadas com QB, duas origens, Draft, disputa de titularidade, proposta de contrato, consequências físicas, playoffs possíveis e aposentadoria. Simular o restante da liga por resultados agregados.
+- [ ] **SZ-08** Montar uma carreira de três temporadas com QB, duas origens, Draft, disputa de titularidade, proposta de contrato, consequências físicas, playoffs possíveis e aposentadoria. Simular o restante da liga por resultados agregados. Usar o Expresso como primeira carreira jogável. Simular os estados de visitante e de conta FI na demonstração para testar o acesso ao Completo.
 - [ ] **SZ-09** Dar memória ao novato, treinador e agente. Incluir uma consequência que reapareça na temporada seguinte e um desfecho digno de compartilhar mesmo sem título.
 - [ ] **SZ-10** Salvar automaticamente no IndexedDB após decisões confirmadas. Versionar snapshots e comandos. Tratar falta de espaço, dados inválidos, duas abas e atualização de versão. Permitir exportação e importação. Avisar que limpar o navegador pode apagar a carreira local.
 - [ ] **SZ-11** Simular 1.000 carreiras reproduzíveis, verificar regras impossíveis, progressão, finais e dominância de escolhas. Medir a duração de cada temporada. Meta inicial de 100 ms no aparelho de referência. Usar Web Worker se o cálculo bloquear a interface.
@@ -56,14 +78,14 @@ A tela final oferece **Jogar a outra escolha**. A defesa e as condições inicia
 
 - [ ] **SZ-12** Criar sete desafios para uma semana piloto. Usar data de Brasília, versão e semente comuns. Guardar o melhor resultado local e permitir treino livre.
 - [ ] **SZ-13** Gerar card no dispositivo e link de revanche com cenário e versão, sem dados pessoais ou save completo. Validar o link e explicar quando uma versão antiga estiver indisponível. Identificar pontuações locais como não verificadas.
-- [ ] **SZ-14** Criar galeria local de carreiras e permitir uma linha alternativa sem sobrescrever o original. Preparar textos em português, inglês e espanhol e verificar paridade das chaves.
+- [ ] **SZ-14** Criar galeria local de carreiras e permitir uma linha alternativa sem sobrescrever o original. Preparar textos em português, inglês e espanhol e verificar paridade das chaves. Testar se a piada do primeiro lance funciona nos três idiomas.
 
 **Aceite.** Dois dispositivos abrem o mesmo cenário pelo link. Testar a virada do dia, troca de idioma e aparelho sem recurso de compartilhamento nativo. O desafio continua jogável se os serviços online falharem.
 
 ## M4 · Beta opcional na Fantasy Intel
 
 - [ ] **SZ-15** Publicar uma versão fixa do pacote, seguindo a integração do Breakaway. Expor montagem, desmontagem, idioma, tema, saída e compartilhamento. Deixar credenciais e decisões de autorização no servidor.
-- [ ] **SZ-16** Integrar em uma rota de teste na FI, mantendo o jogo atual acessível. Isolar chaves de armazenamento. Com saves sintéticos antigos, validar migração em cópia. Se não houver equivalência, oferecer a conclusão da carreira na versão anterior.
+- [ ] **SZ-16** Integrar em uma rota de teste na FI, mantendo o jogo atual acessível. Isolar chaves de armazenamento. Com saves sintéticos antigos, validar migração em cópia. Se não houver equivalência, oferecer a conclusão da carreira na versão anterior. Integrar a sessão FI. Verificar que visitantes podem concluir o Expresso, que iniciar ou retomar o Completo exige login gratuito e que uma sessão expirada preserva o progresso até a reautenticação.
 - [ ] **SZ-17** Testar build estático, navegação, áudio, memória após sair e carregamento sob demanda. Confirmar que outras páginas da FI não baixam o motor gráfico. Ensaiar retorno à versão anterior sem apagar saves novos.
 - [ ] **SZ-18** Convidar um grupo piloto e observar por pelo menos uma semana. Usar as regras de consentimento da FI e eventos mínimos. Acompanhar início, fim, revanche, desafio concluído e retorno no dia seguinte e após sete dias. Evitar envio de nomes, decisões detalhadas ou saves.
 
@@ -76,7 +98,7 @@ A tela final oferece **Jogar a outra escolha**. A defesa e as condições inicia
 - [ ] **SZ-21** Finalizar a direção visual, retratos e uniformes originais, Draft, mensagens, retrospectiva, áudio opcional e acessibilidade. Verificar os três idiomas e os limites de download novamente.
 - [ ] **SZ-22** Fazer lançamento gradual. Manter o jogo anterior enquanto existirem carreiras sem caminho seguro de continuidade. Reverter a versão integrada se houver perda de progresso ou regressão nas demais páginas.
 
-**Aceite.** Todas as posições chegam a um final em testes reproduzíveis. Validar pelo menos uma carreira manual por posição, retomada de save, navegação por teclado e toque e ausência de dependência online para a carreira. Publicar versão, notas e instruções de recuperação.
+**Aceite.** Todas as posições chegam a um final em testes reproduzíveis. Validar pelo menos uma carreira manual por posição, retomada de save, navegação por teclado e toque e ausência de dependência online para a carreira. Publicar versão, notas e instruções de recuperação. Cronometrar os dois modos e verificar se o Completo retoma do último salvamento automático.
 
 ## M6 · Competição online opcional
 
