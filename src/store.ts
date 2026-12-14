@@ -24,9 +24,13 @@ export const schema = z
   })
   .refine((s) => !(s.daily && s.long) && s.turns.length <= limit(s));
 export type Slot = { active?: Save; full?: Save; history: Save[]; rev: number };
-const key = "snap-zero/local/1";
-export async function read(): Promise<Slot> {
-  const raw = await get(key);
+function storageKey(account: string) {
+  if (!account) return "snap-zero/local/1";
+  if (!/^[0-9a-f]{64}$/.test(account)) throw Error("invalid account");
+  return "snap-zero/full/1/" + account;
+}
+export async function read(account = ""): Promise<Slot> {
+  const raw = await get(storageKey(account));
   if (raw === undefined) return { history: [], rev: 0 };
   return z
     .object({
@@ -41,9 +45,10 @@ export async function read(): Promise<Slot> {
     })
     .parse(raw);
 }
-export async function commit(s: Save, rev: number) {
+export async function commit(s: Save, rev: number, account = "") {
+  if (s.long !== Boolean(account)) throw Error("scope");
   let next: Slot = { rev: rev + 1, history: [] };
-  await update<Slot>(key, (old) => {
+  await update<Slot>(storageKey(account), (old) => {
     if ((old?.rev ?? 0) !== rev) throw Error("conflict");
     const history = old?.history ?? [];
     const finished = s.turns.length === limit(s);

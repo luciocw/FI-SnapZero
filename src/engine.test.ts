@@ -70,3 +70,26 @@ test("the contract affects both team and salary", () => {
   expect(trade.team).not.toBe(renewal.team);
   expect(trade.years[1].salary).toBeGreaterThan(renewal.years[1].salary);
 });
+import { alternate, simulate } from "./engine";
+test("what if preserves the real career, including all later picks", () => {
+  const s: Save = {
+    v: 1,
+    seed: 98,
+    pos: "TE",
+    long: true,
+    rookie: true,
+    name: "T",
+    daily: false,
+    turns: [],
+  };
+  for (let i = 0; i < 12; i++) s.turns.push({ ...simulate(s), decision: 0 });
+  const before = structuredClone(s);
+  const changed = alternate(s, 1);
+  expect(s).toEqual(before);
+  expect(changed.turns.slice(8)).toEqual(before.turns.slice(8));
+  expect(changed.turns.slice(4, 8).every((v) => v.decision === 1)).toBe(true);
+  expect(record(changed).team).not.toEqual(record(s).team);
+  expect(alternate(changed, 1)).toEqual(before);
+  expect(() => alternate(s, 3)).toThrow();
+  expect(() => simulate({ ...s, daily: true })).toThrow();
+});

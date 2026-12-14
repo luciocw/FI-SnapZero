@@ -177,3 +177,30 @@ export function teamColor(team: string) {
     " ",
   )[teams.indexOf(team)];
 }
+
+// Re-run an offseason decision while preserving all plays, opponents and draws.
+export function alternate(save: Save, year: number): Save {
+  const count = rounds(save),
+    first = year * count;
+  if (
+    save.daily ||
+    !Number.isInteger(year) ||
+    year < 0 ||
+    first + count > save.turns.length
+  )
+    throw Error("year unavailable");
+  const decision: Pick = save.turns[first].decision === 1 ? 0 : 1;
+  return {
+    ...save,
+    turns: save.turns.map((p, i) =>
+      i >= first && i < first + count ? { ...p, decision } : p,
+    ),
+  };
+}
+export function simulate(s: Save): Play {
+  const index = s.turns.length;
+  if (s.daily || index >= limit(s)) throw Error("not a career play");
+  const lane = roll(s.seed, "auto-lane" + index, 2) as Pick;
+  const tick = 22 + roll(s.seed, "auto-timing" + index, 57);
+  return { lane, tick, prep: lane };
+}

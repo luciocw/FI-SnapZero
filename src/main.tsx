@@ -6,6 +6,7 @@ import { Field } from "./Field";
 import { I, type Icon } from "./icons";
 import {
   cities,
+  simulate,
   teamColor,
   nextTeam,
   dilemma,
@@ -67,7 +68,36 @@ function Hero() {
     </div>
   );
 }
-function App() {
+function Session() {
+  const [account, setAccount] = useState("");
+  const [expired, setExpired] = useState(false);
+  useEffect(() => {
+    if (parent === window) return;
+    const receive = (e: MessageEvent) => {
+      if (
+        e.origin !== window.origin ||
+        e.source !== parent ||
+        e.data?.type !== "snap:session"
+      )
+        return;
+      const value = e.data.scope;
+      const next =
+        e.data.member === true &&
+        typeof value === "string" &&
+        /^[0-9a-f]{64}$/.test(value)
+          ? value
+          : "";
+      setExpired(Boolean(account && !next));
+      setAccount(next);
+    };
+    addEventListener("message", receive);
+    parent.postMessage({ type: "snap:ready" }, window.origin);
+    return () => removeEventListener("message", receive);
+  }, [account]);
+  return <App key={account} account={account} expired={expired} />;
+}
+function App({ account, expired }: { account: string; expired: boolean }) {
+  const member = Boolean(account);
   const [lang, L] = useState(
     Math.max(
       0,
@@ -80,11 +110,29 @@ function App() {
     ),
   );
   const t: T = (...a) => a[lang];
-  const [screen, show] = useState<Screen>("home"),
-    [sound, S] = useState(false),
-    [member, M] = useState(false);
-  const [slot, setSlot] = useState<Slot>({ history: [], rev: 0 }),
-    [ready, R] = useState(false),
+  const [today, setToday] = useState(() => day());
+  useEffect(() => {
+    const check = () => setToday(day());
+    const timer = setInterval(check, 15000);
+    window.addEventListener("focus", check);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("focus", check);
+    };
+  }, []);
+  const [screen, show] = useState<Screen>(expired ? "login" : "home"),
+    [sound, S] = useState(false);
+  const [guest, setGuest] = useState<Slot>({ history: [], rev: 0 });
+  const [personal, setPersonal] = useState<Slot>({ history: [], rev: 0 });
+  const slot = {
+    active: guest.active,
+    full: personal.full,
+    history: [
+      ...personal.history.filter((h) => h.long),
+      ...guest.history.filter((h) => !h.long),
+    ],
+  };
+  const [ready, R] = useState(false),
     [warn, W] = useState("");
   const [game, G] = useState<Save>(daily(day())),
     [busy, B] = useState(false),
@@ -124,20 +172,10 @@ function App() {
     document.documentElement.lang = languages[lang];
   }, [lang]);
   useEffect(() => {
-    const listen = (e: MessageEvent) => {
-      if (
-        e.origin === window.origin &&
-        e.source === parent &&
-        parent !== window &&
-        e.data?.type === "snap:session"
-      )
-        M(e.data.member === true);
-    };
-    addEventListener("message", listen);
-    if (parent !== window)
-      parent.postMessage({ type: "snap:ready" }, window.origin);
-    read()
-      .then(setSlot)
+    Promise.all([
+      read().then(setGuest),
+      account ? read(account).then(setPersonal) : undefined,
+    ])
       .catch(() =>
         W(
           t(
@@ -158,7 +196,6 @@ function App() {
           "Desafío inválido o desactualizado.",
         ),
       );
-    return () => removeEventListener("message", listen);
   }, []);
   useEffect(() => {
     if (!member && game.long && ["train", "play"].includes(screen))
@@ -193,7 +230,7 @@ function App() {
     turn = game.turns.at(-1);
   const training = t("Treino", "Practice", "Entrenamiento");
   const menu = t("Menu", "Menu", "Menú");
-  const best = slot.history.find((h) => h.daily && h.seed === day());
+  const best = slot.history.find((h) => h.daily && h.seed === today);
   const fail = t(
     "Falha ao salvar. Exporte o progresso e recarregue.",
     "Save failed. Export progress and reload.",
@@ -202,7 +239,8 @@ function App() {
   async function persist(s: Save) {
     B(true);
     try {
-      setSlot(await commit(s, slot.rev));
+      if (s.long) setPersonal(await commit(s, personal.rev, account));
+      else setGuest(await commit(s, guest.rev));
       W("");
       A(true);
       return true;
@@ -213,12 +251,17 @@ function App() {
       B(false);
     }
   }
-  async function choose(lane: Pick) {
+  async function choose(lane: Pick, automatic = false) {
     if (locked.current || flight || busy) return;
     locked.current = true;
     const next = {
       ...game,
-      turns: [...game.turns, { decision, prep, lane, tick }],
+      turns: [
+        ...game.turns,
+        automatic
+          ? { ...simulate(game), prep, decision }
+          : { decision, prep, lane, tick },
+      ],
     };
     G(next);
     J(true);
@@ -421,7 +464,7 @@ function App() {
               (best
                 ? record(best).score + " PTS · "
                 : t("Um lance", "One play", "Una jugada") + " · ") +
-                daily(day()).pos,
+                daily(today).pos,
               () => go(daily(day())),
               "cyan",
             )}
@@ -645,6 +688,15 @@ function App() {
                 </button>
               </div>
               {opts(choose)}
+              {!game.daily && (
+                <button
+                  className="link"
+                  disabled={flight}
+                  onClick={() => void choose(prep, true)}
+                >
+                  {t("Simular lance", "Simulate play", "Simular jugada")}
+                </button>
+              )}
             </>
           )}
           {screen === "result" && r && turn && (
@@ -798,6 +850,7 @@ function App() {
                   <strong>
                     {s.name} · {s.pos} · {record(s).score} PTS
                   </strong>
+                  {s.turns.length === limit(s) && <Legacy save={s} t={t} />}
                   <small>
                     {s.daily
                       ? "#" + s.seed
@@ -888,4 +941,4 @@ function App() {
     </main>
   );
 }
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(<Session />);

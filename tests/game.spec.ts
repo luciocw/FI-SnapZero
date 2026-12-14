@@ -48,7 +48,7 @@ test("guest gates long career, resumes express, ends and exports", async ({
   await expect(page.getByText(/Share/)).toBeVisible();
   await page.locator("nav button").click();
   await page.getByText("My careers").click();
-  await expect(page.getByText(/Scout/)).toBeVisible();
+  await expect(page.getByText(/Scout .* PTS/)).toBeVisible();
   const [d] = await Promise.all([
     page.waitForEvent("download"),
     page.getByText(/↓ JSON/).click(),
@@ -96,12 +96,58 @@ test("all positions reach retirement without horizontal scrolling", async ({
 test("invalid file leaves the history available", async ({ page }) => {
   await page.goto("/?lang=en");
   await page.getByText("My careers").click();
-  await page
-    .locator("[type=file]")
-    .setInputFiles({
-      name: "broken.json",
-      mimeType: "application/json",
-      buffer: Buffer.from("{}"),
-    });
+  await page.locator("[type=file]").setInputFiles({
+    name: "broken.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{}"),
+  });
   await expect(page.getByRole("alert")).toContainText("Invalid file");
+});
+test("simulation and what-if preserve the original save", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?lang=pt-BR");
+  await page.locator(".yellow").first().click();
+  await page.getByText(/Draft/).click();
+  for (let i = 0; i < 3; i++) {
+    await page.locator(".row:not(.dilemma) button").first().click();
+    await page.getByText("Simular lance").click();
+    if (i < 2) await page.getByText(/Continuar/).click();
+  }
+  await page.locator("summary").click();
+  const original = await page.locator(".season").allTextContents();
+  await expect(
+    page.locator(".timeline tbody tr").first().locator("td"),
+  ).toHaveCount(2);
+  const [a, b] = await page
+    .locator(".timeline tbody tr")
+    .first()
+    .locator("td")
+    .allTextContents();
+  expect(a).not.toEqual(b);
+  await page.locator(".timeline select").selectOption("0");
+  await page.reload();
+  await page.getByText("Minhas carreiras").click();
+  await page.locator("summary").click();
+  expect(await page.locator(".season").allTextContents()).toEqual(original);
+});
+
+test("stale tab cannot overwrite the current save", async ({
+  page,
+  context,
+}) => {
+  const second = await context.newPage();
+  for (const [i, p] of [page, second].entries()) {
+    await p.emulateMedia({ reducedMotion: "reduce" });
+    await p.goto("/?lang=en");
+    await p.locator(".yellow").first().click();
+    await p.locator("input").fill(i === 0 ? "First" : "Second");
+    await p.getByText(/Draft/).click();
+    await p.locator(".row:not(.dilemma) button").first().click();
+  }
+  await page.getByText("Simulate play").click();
+  await page.getByText(/Continue/).waitFor();
+  await second.getByText("Simulate play").click();
+  await expect(second.getByRole("alert")).toContainText("Save failed");
+  await second.reload();
+  await expect(second.locator(".yellow")).toContainText("First");
 });

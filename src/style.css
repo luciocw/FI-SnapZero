@@ -540,3 +540,34 @@ canvas.portrait {
     animation: none;
   }
 }
+.timeline {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+.timeline h2 {
+  font-size: 24px;
+  color: var(--gold);
+}
+.timeline select {
+  width: 100%;
+  font-size: 17px;
+}
+.timeline table {
+  font-size: 15px;
+  border-collapse: collapse;
+  table-layout: fixed;
+  width: 100%;
+}
+.timeline th,
+.timeline td {
+  padding: 6px 2px;
+  text-align: right;
+  border-bottom: 1px solid var(--edge);
+}
+.timeline th:first-child {
+  text-align: left;
+}
+.timeline :is(th, td):last-child {
+  color: #4bead2;
+}

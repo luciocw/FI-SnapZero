@@ -1,7 +1,17 @@
-import { useEffect, useRef } from "react";
-import { record, metric, teamColor, type Save } from "./engine";
+import { useEffect, useRef, useState } from "react";
+import {
+  alternate,
+  city,
+  nextTeam,
+  dilemma,
+  rounds,
+  record,
+  metric,
+  teamColor,
+  type Save,
+} from "./engine";
 import { roll } from "./random";
-import type { T } from "./text";
+import { choices, type T } from "./text";
 
 // A small original portrait instead of an image request per player.
 export function Portrait({ save, team }: { save: Save; team: string }) {
@@ -92,6 +102,79 @@ export function Legacy({ save, t }: { save: Save; t: T }) {
           <span>${y.salary}M</span>
         </div>
       ))}
+      {years.length > 1 && <Timeline save={save} t={t} />}{" "}
     </details>
+  );
+}
+
+function Timeline({ save, t }: { save: Save; t: T }) {
+  const [selected, setYear] = useState(1);
+  const index = selected * rounds(save);
+  const original = record(save);
+  const scenario = alternate(save, selected);
+  const other = record(scenario);
+  const first = original.years.at(-1)!,
+    second = other.years.at(-1)!;
+  const kind = dilemma(save, index);
+  const [story, left, right] = choices(
+    t,
+    kind,
+    nextTeam(original.years[selected - 1]?.team ?? city(save)),
+  );
+  const swapped = scenario.turns[index].decision;
+  return (
+    <div className="timeline">
+      <h2>{t("E se…", "What if…", "¿Y si…?")}</h2>
+      <select
+        aria-label={t("Temporada", "Season", "Temporada")}
+        value={selected}
+        onChange={(e) => setYear(+e.target.value)}
+      >
+        {original.years.map((y, i) => (
+          <option key={i} value={i}>
+            {t("Ano", "Year", "Año")} {i + 1} · {y.team}
+          </option>
+        ))}
+      </select>
+      <p>{story}</p>
+      <table>
+        <thead>
+          <tr>
+            <th></th>
+            <th>{swapped ? left : right}</th>
+            <th>{swapped ? right : left}</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>{t("Último time", "Last team", "Último equipo")}</th>
+            <td>{first.team}</td>
+            <td>{second.team}</td>
+          </tr>
+          <tr>
+            <th>{t("Títulos", "Titles", "Títulos")}</th>
+            <td>{original.titles}</td>
+            <td>{other.titles}</td>
+          </tr>
+          <tr>
+            <th>{t("Ganhos", "Earnings", "Ingresos")}</th>
+            <td>${first.earnings}M</td>
+            <td>${second.earnings}M</td>
+          </tr>
+          <tr>
+            <th>{metric[save.pos]}</th>
+            <td>{original.years.reduce((a, y) => a + y.stat, 0)}</td>
+            <td>{other.years.reduce((a, y) => a + y.stat, 0)}</td>
+          </tr>
+        </tbody>
+      </table>
+      <small>
+        {t(
+          "Mesmas jogadas. Só a decisão do ano mudou. A carreira original continua salva.",
+          "Same plays. Only this decision changed. Your original career remains saved.",
+          "Mismas jugadas. Solo cambió esta decisión. Tu carrera original sigue guardada.",
+        )}
+      </small>
+    </div>
   );
 }

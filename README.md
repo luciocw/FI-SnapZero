@@ -42,10 +42,17 @@ Na tela inicial, selecione o Expresso ou o desafio diário. Escolha uma jogada n
 
 O protótipo usa IndexedDB local, sem sincronização. Para levar uma carreira a outro dispositivo, exporte o JSON em Minhas carreiras. O modo completo depende do aplicativo anfitrião da FI. O relógio de jogo, o equilíbrio e a duração de cada modo ainda estão em teste.
 
-## Snap Zero 0.1.1
+## Distribuição
 
-`npm run pack:game` cria o HTML autônomo em dist/Snap-Zero.html e o pacote de integração. A versão integrada carrega o HTML dentro de um iframe srcDoc na mesma origem. O anfitrião responde a `snap:ready` enviando `snap:session` e um booleano `member` ao carregar e a cada mudança de sessão. Nenhuma credencial atravessa essa interface. Trata-se de controle da experiência local, sem autoridade para validar resultados online.
+`npm run pack:game` cria o HTML autônomo em dist/Snap-Zero.html e o pacote de integração. A versão integrada carrega o HTML dentro de um iframe srcDoc na mesma origem. O anfitrião responde a `snap:ready` enviando `snap:session` e o escopo local e um booleano `member` ao carregar e a cada mudança de sessão. Nenhuma credencial atravessa essa interface. Trata-se de controle da experiência local, sem autoridade para validar resultados online.
 
 Os desafios usam a data de Brasília. Links de revanche incluem a data ou a semente, a posição e a origem do Expresso, sem nome ou comandos. Compartilhe links a partir de uma página hospedada. Arquivos abertos por file:// funcionam localmente e seus endereços ficam restritos ao próprio dispositivo.
 
 Nesta etapa a duração das carreiras é experimental. As posições compartilham controles de direção e tempo. O ranking oficial, a sincronização de saves, as medições em aparelhos físicos e a validação com jogadores continuam pendentes.
+
+## Versão 0.2.0
+
+- Em **Minhas carreiras**, abra o resumo de uma carreira encerrada e selecione uma temporada em **E se…**. A tabela compara o resultado original com a decisão oposta, mantendo as jogadas. A simulação alternativa não altera o arquivo.
+- Em partidas de carreira, **Simular lance** usa a preparação escolhida e delega a execução ao motor. O desafio diário continua manual.
+- A FI envia um identificador local derivado por SHA-256 em `scope` junto de `member`. Cada conta retoma seu próprio modo Completo. O Expresso e o desafio continuam compartilhados pelo navegador. Isso separa as telas de cada conta, sem criptografar os arquivos locais. Saves completos antigos sem identificação de dono ficam preservados na chave antiga, fora da galeria. Para transferi-los, use o JSON exportado pela versão de origem.
+- Para o ensaio do ranking, execute `npm run bench`. O verificador e o SQL são locais. Nenhum servidor online recebe resultados.
