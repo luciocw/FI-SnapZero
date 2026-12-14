@@ -2,5 +2,5 @@ import { defineConfig } from "vite";
 import { viteSingleFile } from "vite-plugin-singlefile";
 export default defineConfig({
   plugins: [viteSingleFile()],
-  build: { outDir: "dist/portable", emptyOutDir: true },
+  build: { license: true, outDir: "dist/portable", emptyOutDir: true },
 });

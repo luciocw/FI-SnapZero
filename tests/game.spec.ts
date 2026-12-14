@@ -55,3 +55,14 @@ test("guest gates long career, resumes express, ends and exports", async ({
   ]);
   expect(d.suggestedFilename()).toBe("snap-zero.json");
 });
+test("Spanish challenge and local share card", async ({ page }) => {
+  await page.goto("/?daily=20261214&lang=es&v=1");
+  await expect(page.getByText(/Desafío diario/)).toBeVisible();
+  await page.locator(".row button").first().click();
+  await page.keyboard.press("2");
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByText(/PNG/).click(),
+  ]);
+  expect(file.suggestedFilename()).toBe("snap-zero.png");
+});

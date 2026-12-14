@@ -34,27 +34,9 @@ const embedded = location.href === "about:srcdoc";
 const pageURL = embedded ? parent.location.href : location.href;
 const params = new URL(pageURL).searchParams;
 const languages = ["pt-BR", "en", "es"];
-const linked = Number(params.get("daily"));
-function validDate(n: number) {
-  const v = String(n);
-  return (
-    /^20\d{6}$/.test(v) &&
-    Number.isFinite(
-      Date.parse(v.slice(0, 4) + "-" + v.slice(4, 6) + "-" + v.slice(6)),
-    )
-  );
-}
-function daily(seed: number): Save {
-  return {
-    v: 1,
-    seed,
-    name: "Ace",
-    pos: positions[seed % 7],
-    daily: true,
-    long: false,
-    rookie: true,
-    turns: [],
-  };
+import { card, challenge, replay, weekday } from "./share";
+function daily(seed: number) {
+  return replay(new URLSearchParams({ daily: String(seed) }))!;
 }
 let ac: AudioContext | undefined;
 function tone(freq = 460) {
@@ -165,7 +147,16 @@ function App() {
         ),
       )
       .finally(() => R(true));
-    if (validDate(linked)) go(daily(linked));
+    const replayGame = replay(params);
+    if (replayGame) go(replayGame);
+    else if (params.has("daily") || params.has("replay"))
+      W(
+        t(
+          "Desafio inválido ou desatualizado.",
+          "Invalid or outdated challenge.",
+          "Desafío inválido o desactualizado.",
+        ),
+      );
     return () => removeEventListener("message", listen);
   }, []);
   useEffect(() => {
@@ -275,9 +266,7 @@ function App() {
     a.click();
   }
   async function share(s: Save) {
-    const url = new URL(pageURL);
-    url.search = "";
-    if (s.daily) url.searchParams.set("daily", String(s.seed));
+    const url = challenge(pageURL, s);
     const text =
       "Snap Zero • " +
       s.pos +
@@ -568,7 +557,7 @@ function App() {
               <p>
                 {opening
                   ? story
-                  : scenes(t)[game.daily ? game.seed % 7 : i % 7]}
+                  : scenes(t)[game.daily ? weekday(game.seed) : i % 7]}
               </p>
               {opening && (
                 <div className="row dilemma">
@@ -750,9 +739,12 @@ function App() {
                     {!game.daily && year && <span> · ${year.earnings}M</span>}{" "}
                     {saved ? "✓" : ""}
                   </strong>
-                  <button className="yellow" onClick={() => share(game)}>
-                    {t("Compartilhar", "Share", "Compartir")} ↗
-                  </button>
+                  <div className="row">
+                    <button onClick={() => card(game)}>↓ PNG</button>
+                    <button className="yellow" onClick={() => share(game)}>
+                      {t("Compartilhar", "Share", "Compartir")} ↗
+                    </button>
+                  </div>
                   {sharing && <small>{sharing}</small>}
                 </>
               ) : (
@@ -818,8 +810,25 @@ function App() {
                           .join(" / ")}
                   </small>
                   <div className="row">
+                    <button onClick={() => card(s)}>↓ PNG</button>
                     <button onClick={() => download(s)}>↓ JSON</button>
-                    <button onClick={() => go({ ...s, turns: [] })}>
+                    <button
+                      onClick={() => {
+                        if (
+                          !s.daily &&
+                          (s.long ? slot.full : slot.active) &&
+                          !confirm(
+                            t(
+                              "Reiniciar a carreira?",
+                              "Restart career?",
+                              "¿Reiniciar carrera?",
+                            ),
+                          )
+                        )
+                          return;
+                        go({ ...s, turns: [] });
+                      }}
+                    >
                       ↻ Replay
                     </button>
                   </div>

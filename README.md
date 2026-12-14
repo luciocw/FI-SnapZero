@@ -41,3 +41,11 @@ O simulador anterior guarda uma carreira JSON v3 e recordes por posição. As ch
 Na tela inicial, selecione o Expresso ou o desafio diário. Escolha uma jogada no treino e observe o lado marcado com **!**. Escolha um dos dois botões quando a barra estiver no verde. No teclado, use 1 e 2. As setas ajustam o instante manualmente. Compare o desfecho repetindo com o outro treino.
 
 O protótipo usa IndexedDB local, sem sincronização. Para levar uma carreira a outro dispositivo, exporte o JSON em Minhas carreiras. O modo completo depende do aplicativo anfitrião da FI. O relógio de jogo, o equilíbrio e a duração de cada modo ainda estão em teste.
+
+## Beta 0.1.0
+
+`npm run pack:beta` cria o HTML autônomo em dist/Snap-Zero.html e o pacote de integração. A versão integrada carrega o HTML dentro de um iframe srcDoc na mesma origem. O anfitrião responde a `snap:ready` enviando `snap:session` e um booleano `member` ao carregar e a cada mudança de sessão. Nenhuma credencial atravessa essa interface. Trata-se de controle da experiência local, sem autoridade para validar resultados online.
+
+Os desafios usam a data de Brasília. Links de revanche incluem a data ou a semente, a posição e a origem do Expresso, sem nome ou comandos. Compartilhe links a partir de uma página hospedada. Arquivos abertos por file:// funcionam localmente e seus endereços ficam restritos ao próprio dispositivo.
+
+Nesta etapa a duração das carreiras é experimental. As posições compartilham controles de direção e tempo. O ranking oficial, a sincronização de saves, as medições em aparelhos físicos e a validação com jogadores continuam pendentes.

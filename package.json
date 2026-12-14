@@ -7,10 +7,11 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build --base=./",
     "test": "vitest run src",
-    "e2e": "playwright test",
+    "e2e": "npm run portable && playwright test",
     "preview": "vite preview",
     "format": "prettier --write src tests *.ts",
-    "portable": "vite build --config vite.portable.ts"
+    "portable": "vite build --config vite.portable.ts",
+    "pack:beta": "npm run portable && node scripts/pack.mjs && npm pack ./dist/package --pack-destination dist"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",

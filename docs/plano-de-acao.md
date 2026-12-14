@@ -76,8 +76,8 @@ A tela final oferece **Jogar a outra escolha**. A defesa e as condições inicia
 
 ## M3 · Retorno diário sem conta
 
-- [ ] **SZ-12** Criar sete desafios para uma semana piloto. Usar data de Brasília, versão e semente comuns. Guardar o melhor resultado local e permitir treino livre.
-- [ ] **SZ-13** Gerar card no dispositivo e link de revanche com cenário e versão, sem dados pessoais ou save completo. Validar o link e explicar quando uma versão antiga estiver indisponível. Identificar pontuações locais como não verificadas.
+- [x] **SZ-12** Criar sete desafios para uma semana piloto. Usar data de Brasília, versão e semente comuns. Guardar o melhor resultado local e permitir treino livre.
+- [x] **SZ-13** Gerar card no dispositivo e link de revanche com cenário e versão, sem dados pessoais ou save completo. Validar o link e explicar quando uma versão antiga estiver indisponível. Identificar pontuações locais como não verificadas.
 - [ ] **SZ-14** Criar galeria local de carreiras e permitir uma linha alternativa sem sobrescrever o original. Preparar textos em português, inglês e espanhol e verificar paridade das chaves. Testar se a piada do primeiro lance funciona nos três idiomas.
 
 **Aceite.** Dois dispositivos abrem o mesmo cenário pelo link. Testar a virada do dia, troca de idioma e aparelho sem recurso de compartilhamento nativo. O desafio continua jogável se os serviços online falharem.
