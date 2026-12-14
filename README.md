@@ -1,5 +1,7 @@
 # Snap Zero
 
+[Jogar no navegador](https://luciocw.github.io/FI-SnapZero/) · Expresso e desafio diário. O modo Completo exige sessão da Fantasy Intel.
+
 Jogo de carreira em futebol americano da Fantasy Intel, em desenvolvimento. Pixel art esportiva, decisões em campo e histórias de vestiário bem-humoradas.
 
 - **Expresso** · 3 temporadas, meta de 5–10 minutos, sem login.
