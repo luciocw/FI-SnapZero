@@ -2,8 +2,8 @@
 
 Jogo de carreira em futebol americano da Fantasy Intel, em desenvolvimento. Pixel art esportiva, decisões em campo e histórias de vestiário bem-humoradas.
 
-- **Expresso** · 5–10 minutos, sem login.
-- **Completo** · 45–90 minutos, com salvamento automático e conta gratuita da Fantasy Intel.
+- **Expresso** · 3 temporadas, meta de 5–10 minutos, sem login.
+- **Completo** · 8–14 temporadas, meta de 45–90 minutos, com salvamento automático e conta gratuita da Fantasy Intel.
 
 Ambos os modos serão gratuitos e sem anúncios. [Ver as 13 decisões de produto](docs/plano-de-acao.md#decisões-de-produto).
 
@@ -14,7 +14,9 @@ Ambos os modos serão gratuitos e sem anúncios. [Ver as 13 decisões de produto
 > [!WARNING]
 > Acompanhar o armazenamento desde o primeiro teste do ranking. Incluir índices, perfis, conquistas e tentativas na medição. O histórico cresce mesmo quando a quantidade de jogadores diários fica estável.
 
-No teste local com SQLite, 300 mil resultados fictícios ocuparam 20,26 MB, dos quais 9,97 MB eram do índice. Cada registro continha dia, ID de 16 bytes, pontuação e desempate. Com 10 mil resultados por dia, esse modelo simples acrescentaria cerca de 246 MB por ano sem expurgo. Medir novamente no provedor escolhido, com o esquema real.
+Em SQLite local, 300 mil reservas e 300 mil resultados com índice ocuparam **35.241.984 bytes**. Com 10 mil partidas concluídas por dia e sem expurgo, a projeção linear é de **429 MB por ano**. Tentativas abandonadas aumentam o total. Ainda faltam perfis, conquistas e o consumo dos demais bancos. Em mil leituras locais do top 100, o p95 foi 0,134 ms. Medir no provedor antes de decidir, incluindo rede e autenticação.
+
+O servidor experimental exige uma reserva prévia e aceita somente o primeiro resultado por dia e conta. Ele recalcula os pontos e usa a data de Brasília. Uma cópia local passou por restauração com conferência de integridade, desempate e reservas pendentes. Ainda é possível calcular entradas ideais a partir da semente pública. Validar o formato competitivo antes de habilitar prêmios ou classificação pública.
 
 ### Antes de abrir o ranking ao público
 
@@ -44,7 +46,7 @@ O protótipo usa IndexedDB local, sem sincronização. Para levar uma carreira a
 
 ## Distribuição
 
-`npm run pack:game` cria o HTML autônomo em dist/Snap-Zero.html e o pacote de integração. A versão integrada carrega o HTML dentro de um iframe srcDoc na mesma origem. O anfitrião responde a `snap:ready` enviando `snap:session` e o escopo local e um booleano `member` ao carregar e a cada mudança de sessão. Nenhuma credencial atravessa essa interface. Trata-se de controle da experiência local, sem autoridade para validar resultados online.
+`npm run pack:game` cria o HTML autônomo em dist/Snap-Zero.html e o pacote de integração. A versão integrada carrega o HTML dentro de um iframe srcDoc na mesma origem. O anfitrião responde a `snap:ready` enviando `snap:session` com o escopo local e um booleano `member` ao carregar e a cada mudança de sessão. Nenhuma credencial atravessa essa interface. Trata-se de controle da experiência local, sem autoridade para validar resultados online.
 
 Os desafios usam a data de Brasília. Links de revanche incluem a data ou a semente, a posição e a origem do Expresso, sem nome ou comandos. Compartilhe links a partir de uma página hospedada. Arquivos abertos por file:// funcionam localmente e seus endereços ficam restritos ao próprio dispositivo.
 

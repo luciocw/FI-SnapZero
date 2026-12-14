@@ -20,8 +20,6 @@ export function verify(payload: unknown, now: Date) {
   if (!start) throw Error("bad date");
   return resolve(start, 0, cmd).points;
 }
-export const finish =
-  "INSERT INTO daily_results(day,user,points,finished) VALUES(?,?,?,?) ON CONFLICT(day,user) DO NOTHING";
 export const top =
   "SELECT user,points FROM daily_results WHERE day=? ORDER BY points DESC,finished,user LIMIT 100";
 export function capacity(used: number, quota: number, netGrowth30: number) {

@@ -8,3 +8,10 @@ CREATE TABLE IF NOT EXISTS daily_results (
   PRIMARY KEY (day, user)
 ) STRICT, WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS daily_top ON daily_results(day, points DESC, finished, user);
+
+CREATE TABLE IF NOT EXISTS daily_attempts (
+  day INTEGER NOT NULL,
+  user BLOB NOT NULL CHECK (typeof(user) = 'blob' AND length(user) = 16),
+  started INTEGER NOT NULL,
+  PRIMARY KEY (day, user)
+) STRICT, WITHOUT ROWID;

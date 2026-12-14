@@ -1,6 +1,22 @@
 # Plano de ação do Snap Zero
 
-**Estado em 14/12/2026** — planejamento. As caixas representam trabalho futuro. Prazos, metas e escopo por versão são propostas para validar durante o desenvolvimento.
+**Estado da versão 0.2.0** — Expresso, desafio diário e carreira completa jogáveis. Integração em revisão na rota `/games/snap-zero-arcade`. Galeria e comparação de decisões implementadas. As oito posições ainda compartilham controles. Faltam validação de sessão real, testes físicos, piloto e medições no provedor. Os prazos originais abaixo são estimativas. Caixas abertas incluem etapas parcialmente executadas.
+
+### Ensaio de equilíbrio
+
+Execute `node --import tsx scripts/balance.mjs`. Para cada modo e dilema, o script compara mil pares de carreiras com sementes de 1 a 1.000. Mantém as jogadas simuladas e troca somente a resposta ao dilema escolhido em todas as suas ocorrências. Os demais dilemas ficam na primeira opção. Valores médios da segunda opção menos a primeira.
+
+| Modo | Dilema | Pontos | Títulos | Ganhos em milhões | Lesões |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Expresso | Mentor | +2,25 | −0,006 | −1,064 | 0 |
+| Expresso | Contrato | 0 | −0,038 | +3,214 | 0 |
+| Expresso | Descanso | +2,85 | +0,004 | −1,378 | +0,363 |
+| Completo | Mentor | +30,1 | +0,057 | −2,459 | 0 |
+| Completo | Contrato | 0 | −0,061 | +16,900 | 0 |
+| Completo | Descanso | +37,6 | −0,231 | −18,774 | +1,220 |
+
+Nesta amostra, aceitar transferências melhora ganhos e reduz títulos em média. Forçar o retorno aumenta pontos e lesões. Verificar no piloto se essa consequência é perceptível. O p95 de cálculo do histórico completo ficou abaixo de 0,03 ms no Node local, excluindo interface e persistência. Medir novamente em celular.
+
 
 ## Decisões de produto
 
