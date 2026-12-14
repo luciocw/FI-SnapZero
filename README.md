@@ -25,3 +25,13 @@ No teste local com SQLite, 300 mil resultados fictícios ocuparam 20,26 MB, dos 
 - [ ] Testar a carreira local com o ranking indisponível.
 
 Este aviso é documental. O monitoramento automático ainda depende da implantação do banco.
+
+## Desenvolvimento
+
+Node 24 e npm. Execute `npm ci`, depois `npm run dev`. Para validar, rode `npm test`, `npm run build` e `npm run e2e`. Instale o Chromium com `npx playwright install chromium` ou defina CHROMIUM_PATH para usar uma instalação local. O build estático fica em dist.
+
+O primeiro alvo de teste é Chromium em 375 × 812 com toque e desktop. Validar também em Android intermediário e Safari no iPhone antes do lançamento.
+
+## Continuidade
+
+O simulador anterior guarda uma carreira JSON v3 e recordes por posição. As chaves fi_career_sim_v3 e fi_career_sim_best pertencem à versão anterior. Ela usa decisões anuais, cenas encadeadas, estatísticas por posição e três idiomas. Seus testes cobrem seleção, motor, persistência e paridade do conteúdo. A nova simulação implementa regras e cenas próprias. Manter a versão antiga disponível para concluir carreiras incompatíveis. Nenhum código ou ativo privado faz parte da distribuição.

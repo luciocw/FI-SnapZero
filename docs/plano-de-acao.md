@@ -48,9 +48,9 @@ A tela final oferece **Jogar a outra escolha**. A defesa e as condições inicia
 
 ## M0 · Preparar o projeto independente
 
-- [ ] **SZ-01** Inventariar o que já existe no jogo anterior. Mapear regras, cenas, traduções, testes, versões de saves e chaves de armazenamento. Verificar direitos de publicação de cada item antes de incorporá-lo a este repositório público. Usar dados fictícios e arte original na demonstração.
-- [ ] **SZ-02** Criar um workspace TypeScript com aplicação de demonstração, motor puro, interface React e módulo de campo carregado sob demanda. Isolar armazenamento e integrações atrás de interfaces. Separar mais pacotes quando houver necessidade concreta.
-- [ ] **SZ-03** Configurar instalação reproduzível, verificação de tipos, testes Vitest, testes Playwright, build estático e documentação de execução. Registrar tamanho inicial dos arquivos e um perfil de dispositivo de referência.
+- [x] **SZ-01** Inventariar o que já existe no jogo anterior. Mapear regras, cenas, traduções, testes, versões de saves e chaves de armazenamento. Verificar direitos de publicação de cada item antes de incorporá-lo a este repositório público. Usar dados fictícios e arte original na demonstração.
+- [x] **SZ-02** Criar um workspace TypeScript com aplicação de demonstração, motor puro, interface React e módulo de campo carregado sob demanda. Isolar armazenamento e integrações atrás de interfaces. Separar mais pacotes quando houver necessidade concreta.
+- [x] **SZ-03** Configurar instalação reproduzível, verificação de tipos, testes Vitest, testes Playwright, build estático e documentação de execução. Registrar tamanho inicial dos arquivos e um perfil de dispositivo de referência.
 
 **Aceite.** Uma instalação limpa gera a demonstração estática. O motor roda em testes sem navegador, React, PixiJS ou serviços externos. A demonstração abre sem conta ou credenciais. Cada entrega concluída recebe testes, atualização da documentação e commit publicado no repositório.
 
