@@ -66,3 +66,42 @@ test("Spanish challenge and local share card", async ({ page }) => {
   ]);
   expect(file.suggestedFilename()).toBe("snap-zero.png");
 });
+
+test("all positions reach retirement without horizontal scrolling", async ({
+  page,
+}) => {
+  test.setTimeout(90000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/?lang=pt-BR");
+  for (const pos of ["QB", "WR", "TE", "RB", "CB", "EDGE", "S", "K"]) {
+    await page.locator(".yellow").first().click();
+    await page.getByRole("button", { name: pos, exact: true }).click();
+    await page.getByText(/Draft/).click();
+    for (let i = 0; i < 3; i++) {
+      await page.locator(".dilemma button").last().click();
+      await page.locator(".row:not(.dilemma) button").first().click();
+      await page.keyboard.press("1");
+      if (i !== 2) await page.getByText(/Continuar/).click();
+    }
+    await page.locator("summary").click();
+    await expect(page.locator(".season")).toHaveCount(3);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    ).toBe(true);
+    await page.locator("nav button").click();
+  }
+});
+test("invalid file leaves the history available", async ({ page }) => {
+  await page.goto("/?lang=en");
+  await page.getByText("My careers").click();
+  await page
+    .locator("[type=file]")
+    .setInputFiles({
+      name: "broken.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("{}"),
+    });
+  await expect(page.getByRole("alert")).toContainText("Invalid file");
+});
