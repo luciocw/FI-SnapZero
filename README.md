@@ -1,5 +1,7 @@
 # FI Snap Zero
 
+[Plano de ação do novo Snap Zero](docs/plano-de-acao.md) · Etapas jogáveis, critérios de aceite e integração com a Fantasy Intel.
+
 ## Capacidade do ranking online
 
 > [!WARNING]
