@@ -1,4 +1,11 @@
-# FI Snap Zero
+# Snap Zero
+
+Jogo de carreira em futebol americano da Fantasy Intel, em desenvolvimento. Pixel art esportiva, decisões em campo e histórias de vestiário bem-humoradas.
+
+- **Expresso** · 5–10 minutos, sem login.
+- **Completo** · 45–90 minutos, com salvamento automático e conta gratuita da Fantasy Intel.
+
+Ambos os modos serão gratuitos e sem anúncios. [Ver as 13 decisões de produto](docs/plano-de-acao.md#decisões-de-produto).
 
 [Plano de ação do novo Snap Zero](docs/plano-de-acao.md) · Etapas jogáveis, critérios de aceite e integração com a Fantasy Intel.
 
