@@ -67,9 +67,9 @@ A tela final oferece **Jogar a outra escolha**. A defesa e as condições inicia
 
 ## M2 · Carreira curta e persistência
 
-- [ ] **SZ-08** Montar uma carreira de três temporadas com QB, duas origens, Draft, disputa de titularidade, proposta de contrato, consequências físicas, playoffs possíveis e aposentadoria. Simular o restante da liga por resultados agregados. Usar o Expresso como primeira carreira jogável. Simular os estados de visitante e de conta FI na demonstração para testar o acesso ao Completo.
-- [ ] **SZ-09** Dar memória ao novato, treinador e agente. Incluir uma consequência que reapareça na temporada seguinte e um desfecho digno de compartilhar mesmo sem título.
-- [ ] **SZ-10** Salvar automaticamente no IndexedDB após decisões confirmadas. Versionar snapshots e comandos. Tratar falta de espaço, dados inválidos, duas abas e atualização de versão. Permitir exportação e importação. Avisar que limpar o navegador pode apagar a carreira local.
+- [x] **SZ-08** Montar uma carreira de três temporadas com QB, duas origens, Draft, disputa de titularidade, proposta de contrato, consequências físicas, playoffs possíveis e aposentadoria. Simular o restante da liga por resultados agregados. Usar o Expresso como primeira carreira jogável. Simular os estados de visitante e de conta FI na demonstração para testar o acesso ao Completo.
+- [x] **SZ-09** Dar memória ao novato, treinador e agente. Incluir uma consequência que reapareça na temporada seguinte e um desfecho digno de compartilhar mesmo sem título.
+- [x] **SZ-10** Salvar automaticamente no IndexedDB após decisões confirmadas. Versionar snapshots e comandos. Tratar falta de espaço, dados inválidos, duas abas e atualização de versão. Permitir exportação e importação. Avisar que limpar o navegador pode apagar a carreira local.
 - [ ] **SZ-11** Simular 1.000 carreiras reproduzíveis, verificar regras impossíveis, progressão, finais e dominância de escolhas. Medir a duração de cada temporada. Meta inicial de 100 ms no aparelho de referência. Usar Web Worker se o cálculo bloquear a interface.
 
 **Aceite.** Concluir, fechar e retomar em cada fase sem duplicar decisões. Restaurar um arquivo exportado e reproduzir o resultado. Uma importação inválida preserva o save vigente. Jogar sem Sleeper, Supabase ou banco remoto. Testar a perda de conexão com os arquivos necessários já carregados.

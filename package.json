@@ -9,7 +9,8 @@
     "test": "vitest run src",
     "e2e": "playwright test",
     "preview": "vite preview",
-    "format": "prettier --write src tests *.ts"
+    "format": "prettier --write src tests *.ts",
+    "portable": "vite build --config vite.portable.ts"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",

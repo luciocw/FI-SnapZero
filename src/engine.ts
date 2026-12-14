@@ -15,7 +15,7 @@ export const positions = [
 ] as const;
 export type Pos = (typeof positions)[number];
 export type Pick = 0 | 1;
-export type Play = { prep: Pick; lane: Pick; tick: number };
+export type Play = { decision?: Pick; prep: Pick; lane: Pick; tick: number };
 export const sides = (p: Pos) => ["CB", "S", "EDGE"].includes(p);
 export const metric: Record<Pos, string> = {
   QB: "PASS YDS",
@@ -59,9 +59,14 @@ export function resolve(s: Start, i: number, p: Play) {
   const trained = p.prep === p.lane;
   const open = p.lane !== danger;
   const timed = Math.abs(p.tick - center) <= (trained ? 19 : 11);
+  const boost =
+    !s.daily && p.decision === 1
+      ? { mentor: 5, contract: 0, rest: 8 }[dilemma(s, i)]
+      : 0;
   const chance = Math.min(
     98,
     12 +
+      boost +
       Number(open) * 36 +
       Number(timed) * 31 +
       Number(trained) * 17 +
@@ -88,10 +93,27 @@ export function record(s: Save) {
   const n = rounds(s);
   for (let y = 0; y < Math.floor(results.length / n); y++) {
     const series = results.slice(y * n, (y + 1) * n);
+    const kind = dilemma(s, y * n);
+    const choice = s.turns[y * n].decision ?? 0;
+    const trade = !s.daily && kind === "contract" && choice === 1;
+    if (trade) team = nextTeam(team);
+    const bonus =
+      s.daily || choice ? 0 : { mentor: 8, contract: 10, rest: 0 }[kind];
     const wins = series.filter((r) => r.win).length;
-    trust = Math.max(5, Math.min(100, trust + Math.round((24 * wins) / n) - 9));
-    const injury = roll(s.seed, "body" + y, 100) < 12;
-    health = Math.max(40, Math.min(100, health + (injury ? -24 : 6)));
+    trust = Math.max(
+      5,
+      Math.min(100, trust + bonus + Math.round((24 * wins) / n) - 9),
+    );
+    const injury =
+      roll(s.seed, "body" + y, 100) <
+      (kind === "rest" ? (choice ? 38 : 0) : 12);
+    health = Math.max(
+      40,
+      Math.min(
+        100,
+        health + (injury ? -24 : kind === "rest" && !choice ? 15 : 6),
+      ),
+    );
     const form = ((0.55 + trust / 160) * health) / 100;
     const w = Math.max(
       0,
@@ -110,7 +132,10 @@ export function record(s: Save) {
         (0.8 + roll(s.seed, "stats" + y, 41) / 100),
     );
     const salary = Math.round(
-      (s.pos === "QB" ? 25 : s.pos === "K" ? 4 : 12) * form * (y < 2 ? 0.3 : 1),
+      (s.pos === "QB" ? 25 : s.pos === "K" ? 4 : 12) *
+        form *
+        (y === 0 ? 0.3 : 1) *
+        (trade ? 1.4 : 1),
     );
     earnings += salary;
     years.push({
@@ -124,7 +149,6 @@ export function record(s: Save) {
       salary,
       earnings,
     });
-    if (y % 3 === 1 && trust < 60) team = teams[(teams.indexOf(team) + 7) % 32];
   }
   return {
     years,
@@ -133,4 +157,23 @@ export function record(s: Save) {
     score: results.reduce((a, r) => a + r.points, 0),
     titles: years.filter((y) => y.title).length,
   };
+}
+
+// Locker-room decisions are replayed from the command log. Each year opens
+// one dilemma. Full careers reuse that decision over all four games.
+export function dilemma(s: Start, index: number) {
+  const year = Math.floor(index / rounds(s));
+  return (["mentor", "contract", "rest"] as const)[year % 3];
+}
+export function nextTeam(team: string) {
+  return teams[(teams.indexOf(team) + 7) % 32];
+}
+export const cities =
+  "Arizona|Atlanta|Baltimore|Buffalo|Carolina|Chicago|Cincinnati|Cleveland|Dallas|Denver|Detroit|Green Bay|Houston|Indianapolis|Jacksonville|Kansas City|Los Angeles|Los Angeles|Las Vegas|Miami|Minnesota|New England|New Orleans|New York|New York|Philadelphia|Pittsburgh|Seattle|San Francisco|Tampa Bay|Tennessee|Washington".split(
+    "|",
+  );
+export function teamColor(team: string) {
+  return "#b52645 #c22b3a #6a45c2 #2456d2 #1399d5 #f58239 #ff6629 #ff7530 #3362a9 #ff672e #088fcd #14885e #cc284a #244bb7 #21af99 #e93948 #20a4db #ffd422 #8998ae #10ae9e #7050ce #27538e #d8b875 #2452c9 #219268 #157365 #ffbc23 #5599c2 #c83742 #ec4737 #57aff2 #ab303b".split(
+    " ",
+  )[teams.indexOf(team)];
 }

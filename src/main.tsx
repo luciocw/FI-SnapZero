@@ -4,6 +4,11 @@ import { stadium } from "./art";
 import { Field } from "./Field";
 import { I, type Icon } from "./icons";
 import {
+  cities,
+  teamColor,
+  nextTeam,
+  dilemma,
+  sides,
   positions,
   record,
   situation,
@@ -17,7 +22,7 @@ import {
 } from "./engine";
 import { read, commit, schema, type Slot } from "./store";
 import { day } from "./random";
-import { options, scenes, type T } from "./text";
+import { choices, options, scenes, type T } from "./text";
 import "@fontsource/press-start-2p/latin-400.css";
 import "@fontsource/barlow-condensed/latin-800.css";
 import "@fontsource/barlow/latin-600.css";
@@ -25,7 +30,9 @@ import "./style.css";
 
 type Screen =
   "home" | "setup" | "train" | "play" | "result" | "history" | "login";
-const params = new URLSearchParams(location.search);
+const embedded = location.href === "about:srcdoc";
+const pageURL = embedded ? parent.location.href : location.href;
+const params = new URL(pageURL).searchParams;
 const languages = ["pt-BR", "en", "es"];
 const linked = Number(params.get("daily"));
 function validDate(n: number) {
@@ -81,7 +88,12 @@ function App() {
   const [lang, L] = useState(
     Math.max(
       0,
-      languages.indexOf(params.get("lang") || navigator.language.split("-")[0]),
+      languages.indexOf(
+        params.get("lang") ||
+          (embedded
+            ? document.documentElement.lang
+            : navigator.language.split("-")[0]),
+      ),
     ),
   );
   const t: T = (...a) => a[lang];
@@ -94,6 +106,7 @@ function App() {
   const [game, G] = useState<Save>(daily(day())),
     [busy, B] = useState(false),
     [prep, P] = useState<Pick>(0);
+  const [decision, D] = useState<Pick>(0);
   const [tick, T] = useState(0),
     [paused, H] = useState(
       matchMedia("(prefers-reduced-motion: reduce)").matches,
@@ -118,6 +131,7 @@ function App() {
       show("login");
       return;
     }
+    D(s.turns[s.turns.length - (s.turns.length % rounds(s))]?.decision ?? 0);
     G(s);
     show("train");
     V(undefined);
@@ -129,7 +143,7 @@ function App() {
   useEffect(() => {
     const listen = (e: MessageEvent) => {
       if (
-        e.origin === location.origin &&
+        e.origin === window.origin &&
         e.source === parent &&
         parent !== window &&
         e.data?.type === "snap:session"
@@ -138,7 +152,7 @@ function App() {
     };
     addEventListener("message", listen);
     if (parent !== window)
-      parent.postMessage({ type: "snap:ready" }, location.origin);
+      parent.postMessage({ type: "snap:ready" }, window.origin);
     read()
       .then(setSlot)
       .catch(() =>
@@ -168,6 +182,20 @@ function App() {
     stats = record(game),
     r = stats.results.at(-1),
     final = game.turns.length === limit(game);
+  const kind = dilemma(game, i);
+  const trade = kind === "contract" && decision === 1 && !game.daily;
+  const team =
+    screen === "play" &&
+    trade &&
+    !(flight && game.turns.length % rounds(game) === 0)
+      ? nextTeam(stats.team)
+      : stats.team;
+  const [story, a, b, benefitA, benefitB] = choices(
+    t,
+    kind,
+    nextTeam(stats.team),
+  );
+  const opening = !game.daily && i % rounds(game) === 0;
   const o = options(game.pos, t),
     year = stats.years.at(-1),
     turn = game.turns.at(-1);
@@ -196,7 +224,10 @@ function App() {
   async function choose(lane: Pick) {
     if (locked.current || flight || busy) return;
     locked.current = true;
-    const next = { ...game, turns: [...game.turns, { prep, lane, tick }] };
+    const next = {
+      ...game,
+      turns: [...game.turns, { decision, prep, lane, tick }],
+    };
     G(next);
     J(true);
     if (sound) tone(740);
@@ -244,7 +275,7 @@ function App() {
     a.click();
   }
   async function share(s: Save) {
-    const url = new URL(location.href);
+    const url = new URL(pageURL);
     url.search = "";
     if (s.daily) url.searchParams.set("daily", String(s.seed));
     const text =
@@ -377,7 +408,13 @@ function App() {
             )}
             {button(
               member ? "play" : "lock",
-              t("Completo", "Full career", "Completo"),
+              member && slot.full
+                ? t(
+                    "Retomar completo",
+                    "Resume full career",
+                    "Retomar completo",
+                  )
+                : t("Completo", "Full career", "Completo"),
               member
                 ? "45–90 min"
                 : t(
@@ -385,7 +422,7 @@ function App() {
                     "Free FI account",
                     "Cuenta FI gratuita",
                   ) + " · 45–90 min",
-              () => start(true),
+              () => (member && slot.full ? go(slot.full) : start(true)),
               "purple",
             )}
             {button(
@@ -467,7 +504,7 @@ function App() {
                   <small>Round 1</small>
                 </button>
               </div>
-              {slot.active && (
+              {(long ? slot.full : slot.active) && (
                 <aside>
                   {t(
                     "Uma nova carreira substitui a atual após o primeiro lance.",
@@ -508,7 +545,45 @@ function App() {
               <div className="scene">
                 <Hero />
               </div>
-              <p>{scenes(t)[game.daily ? game.seed % 7 : i % 7]}</p>
+              <div className="club">
+                <b style={{ background: teamColor(team) }}>{team}</b>
+                {cities[teams.indexOf(team)]} · {game.pos} #
+                {(game.seed % 89) + 1}
+              </div>
+              {opening && kind === "contract" && (
+                <small>
+                  {game.turns[i - rounds(game)]?.decision === 1
+                    ? t(
+                        "O novato ainda te chama de Cone.",
+                        "The rookie still calls you Traffic Cone.",
+                        "El novato aún te llama Cono.",
+                      )
+                    : t(
+                        "O novato pede para você ficar.",
+                        "The rookie wants you to stay.",
+                        "El novato quiere que te quedes.",
+                      )}
+                </small>
+              )}
+              <p>
+                {opening
+                  ? story
+                  : scenes(t)[game.daily ? game.seed % 7 : i % 7]}
+              </p>
+              {opening && (
+                <div className="row dilemma">
+                  {([0, 1] as const).map((n) => (
+                    <button
+                      key={n}
+                      aria-pressed={decision === n}
+                      onClick={() => D(n)}
+                    >
+                      {n ? b : a}
+                      <small>{n ? benefitB : benefitA}</small>
+                    </button>
+                  ))}
+                </div>
+              )}
               <strong>
                 {t(
                   "Qual jogada treinar?",
@@ -533,12 +608,14 @@ function App() {
           {play && (
             <>
               <div className="score">
-                {stats.team} {game.pos === "K" ? 22 : 20} <em>Q4 · 00:03</em> 24{" "}
-                {sit.away === stats.team
-                  ? teams[(teams.indexOf(stats.team) + 1) % 32]
+                {team} {game.pos === "K" ? 22 : sides(game.pos) ? 27 : 20}{" "}
+                <em>Q4 · 00:03</em> 24{" "}
+                {sit.away === team
+                  ? teams[(teams.indexOf(team) + 1) % 32]
                   : sit.away}
               </div>
               <Field
+                pos={game.pos}
                 danger={sit.danger}
                 tick={tick}
                 lane={turn?.lane ?? 0}
@@ -646,6 +723,15 @@ function App() {
               )}
               {year && game.turns.length % rounds(game) === 0 && (
                 <div className="card">
+                  {year.injury && (
+                    <small>
+                      {t(
+                        "Lesão · tempo de recuperação",
+                        "Injury · recovery time",
+                        "Lesión · recuperación",
+                      )}
+                    </small>
+                  )}
                   {year.team} {year.w}–{17 - year.w} · {year.stat}{" "}
                   {metric[game.pos]} {year.title ? "★" : ""}
                   {!game.daily && (
@@ -660,7 +746,9 @@ function App() {
               {final ? (
                 <>
                   <strong>
-                    {stats.score} PTS · {stats.titles} ★ {saved ? "✓" : ""}
+                    {stats.score} PTS · {stats.titles} ★{" "}
+                    {!game.daily && year && <span> · ${year.earnings}M</span>}{" "}
+                    {saved ? "✓" : ""}
                   </strong>
                   <button className="yellow" onClick={() => share(game)}>
                     {t("Compartilhar", "Share", "Compartir")} ↗
@@ -705,36 +793,38 @@ function App() {
                   "Guardadas en este navegador. Borrar datos elimina las partidas.",
                 )}
               </small>
-              {[...(slot.active ? [slot.active] : []), ...slot.history].map(
-                (s, k) => (
-                  <div className="card" key={k}>
-                    <strong>
-                      {s.name} · {s.pos} · {record(s).score} PTS
-                    </strong>
-                    <small>
-                      {s.daily
-                        ? "#" + s.seed
-                        : record(s)
-                            .years.map(
-                              (y) =>
-                                y.team +
-                                " " +
-                                y.w +
-                                "–" +
-                                (17 - y.w) +
-                                (y.title ? "★" : ""),
-                            )
-                            .join(" / ")}
-                    </small>
-                    <div className="row">
-                      <button onClick={() => download(s)}>↓ JSON</button>
-                      <button onClick={() => go({ ...s, turns: [] })}>
-                        ↻ Replay
-                      </button>
-                    </div>
+              {[
+                ...(slot.active ? [slot.active] : []),
+                ...(slot.full && member ? [slot.full] : []),
+                ...slot.history.filter((s) => !s.long || member),
+              ].map((s, k) => (
+                <div className="card" key={k}>
+                  <strong>
+                    {s.name} · {s.pos} · {record(s).score} PTS
+                  </strong>
+                  <small>
+                    {s.daily
+                      ? "#" + s.seed
+                      : record(s)
+                          .years.map(
+                            (y) =>
+                              y.team +
+                              " " +
+                              y.w +
+                              "–" +
+                              (17 - y.w) +
+                              (y.title ? "★" : ""),
+                          )
+                          .join(" / ")}
+                  </small>
+                  <div className="row">
+                    <button onClick={() => download(s)}>↓ JSON</button>
+                    <button onClick={() => go({ ...s, turns: [] })}>
+                      ↻ Replay
+                    </button>
                   </div>
-                ),
-              )}
+                </div>
+              ))}
               <input
                 hidden
                 ref={file}
@@ -752,7 +842,7 @@ function App() {
                       return;
                     }
                     if (
-                      slot.active &&
+                      (s.long ? slot.full : slot.active) &&
                       !s.daily &&
                       !confirm(
                         t(

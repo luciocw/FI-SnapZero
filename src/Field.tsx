@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import type { Pick } from "./engine";
+import { sides, type Pos, type Pick } from "./engine";
 type Rect = (color: string, x: number, y: number, w: number, h: number) => void;
 function paint(
   r: Rect,
@@ -8,6 +8,7 @@ function paint(
   flight: number,
   lane: Pick,
   win: boolean,
+  pos: Pos,
 ) {
   const cream = "#eaffec",
     ink = "#0c1933",
@@ -32,11 +33,26 @@ function paint(
     r(cream, x - 3, y + 3, 2, 2);
     r(cream, x + 2, y + 3, 2, 2);
   }
+  if (pos === "K") {
+    r(gold, 60, 5, 3, 27);
+    r(gold, 117, 5, 3, 27);
+    r(gold, 60, 31, 60, 3);
+    r(gold, 89, 34, 3, 9);
+    player(86, 123);
+    const dx = lane ? 1 : -1;
+    const x = 90 + dx * (win ? 16 : 44) * flight,
+      y = 114 - 100 * flight;
+    r(ink, x - 3, y - 4, 7, 9);
+    r("#f68a3b", x - 2, y - 3, 5, 7);
+    r(cream, 90, 56, 1, 42);
+    r(gold, danger ? 110 : 61, 49, 9, 3);
+    return;
+  }
   for (let i = 0; i < 5; i++) {
     player(62 + i * 14, 97);
     player(62 + i * 14, 81, true);
   }
-  const progress = flight ? 1 : tick / 100;
+  const progress = tick / 100 + (1 - tick / 100) * flight;
   for (const side of [0, 1]) {
     const d = side ? 1 : -1;
     for (let i = 0; i < 21; i++)
@@ -61,13 +77,24 @@ function paint(
     if (side !== danger) r(gold, 90 + d * 57 - 4, 7, 9, 9);
   }
   player(90, 119);
+  if (pos === "RB" || pos === "EDGE") {
+    const d = lane ? 1 : -1;
+    const distance = flight * (win ? 1 : 0.35);
+    player(
+      90 + d * distance * 53,
+      pos === "RB" ? 132 - distance * 115 : 69 + distance * 48,
+      pos === "EDGE",
+    );
+    if (pos === "RB") return;
+  }
   const x = 90 + (lane ? 45 : -45) * flight,
-    y = 116 - flight * (win ? 102 : 87);
+    y = 116 - flight * (win !== sides(pos) ? 102 : 87);
   r(ink, x - 3, y - 4, 7, 9);
   r("#f68a3b", x - 2, y - 3, 5, 7);
   r(cream, x, y - 2, 1, 4);
 }
 export function Field(props: {
+  pos: Pos;
   danger: number;
   tick: number;
   lane: Pick;
@@ -132,7 +159,7 @@ export function Field(props: {
       const key = [danger, tick, lane, win, flight].join();
       if (key !== last) {
         begin();
-        paint(rect, danger, tick, flight, lane, !!win);
+        paint(rect, danger, tick, flight, lane, !!win, data.current.pos);
         end();
         last = key;
       }

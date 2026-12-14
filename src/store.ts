@@ -14,6 +14,7 @@ export const schema = z
     turns: z
       .array(
         z.object({
+          decision: bit.optional(),
           prep: bit,
           lane: bit,
           tick: z.number().int().min(0).max(100),
@@ -22,10 +23,23 @@ export const schema = z
       .max(56),
   })
   .refine((s) => !(s.daily && s.long) && s.turns.length <= limit(s));
-export type Slot = { active?: Save; history: Save[]; rev: number };
+export type Slot = { active?: Save; full?: Save; history: Save[]; rev: number };
 const key = "snap-zero/local/1";
 export async function read(): Promise<Slot> {
-  return (await get(key)) ?? { history: [], rev: 0 };
+  const raw = await get(key);
+  if (raw === undefined) return { history: [], rev: 0 };
+  return z
+    .object({
+      full: schema
+        .refine((s) => s.long && s.turns.length < limit(s))
+        .optional(),
+      active: schema
+        .refine((s) => !s.daily && s.turns.length < limit(s))
+        .optional(),
+      history: z.array(schema).max(50),
+      rev: z.number().int().nonnegative(),
+    })
+    .parse(raw);
 }
 export async function commit(s: Save, rev: number) {
   let next: Slot = { rev: rev + 1, history: [] };
@@ -33,9 +47,13 @@ export async function commit(s: Save, rev: number) {
     if ((old?.rev ?? 0) !== rev) throw Error("conflict");
     const history = old?.history ?? [];
     const finished = s.turns.length === limit(s);
-    if (!finished && !s.daily) next.active = s;
-    else next.active = old?.active;
-    if (finished && !s.daily) delete next.active;
+    next.active = old?.active;
+    next.full = old?.full;
+    if (!s.daily) {
+      const field = s.long ? "full" : "active";
+      if (!finished) next[field] = s;
+      else if (next[field]?.seed === s.seed) delete next[field];
+    }
     const best = history.find((h) => s.daily && h.daily && h.seed === s.seed);
     next.history =
       finished && (!best || record(best).score < record(s).score)

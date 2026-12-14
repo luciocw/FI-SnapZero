@@ -83,3 +83,47 @@ export function scenes(t: T) {
     ),
   ];
 }
+export function choices(
+  t: T,
+  kind: "mentor" | "contract" | "rest",
+  destination: string,
+) {
+  switch (kind) {
+    case "mentor":
+      return [
+        t(
+          "O novato decorou o cardápio em vez das rotas.",
+          "The rookie learned the menu instead of the playbook.",
+          "El novato memorizó el menú en vez de las rutas.",
+        ),
+        t("Ajudar o novato", "Coach him", "Ayudarle"),
+        t("Treinar sozinho", "Solo drills", "Entrenar solo"),
+        t("Confiança +8", "Trust +8", "Confianza +8"),
+        t("Acerto +5%", "Accuracy +5%", "Acierto +5%"),
+      ];
+    case "contract":
+      return [
+        t(
+          "Seu agente trouxe dois contratos e uma caneta sem tinta.",
+          "Two contracts. Your agent brought a pen with no ink.",
+          "Dos contratos. Tu agente trajo un boli sin tinta.",
+        ),
+        t("Renovar", "Renew", "Renovar"),
+        destination,
+        t("Confiança +10", "Trust +10", "Confianza +10"),
+        t("Troca · $ +40%", "Trade · $ +40%", "Cambio · $ +40%"),
+      ];
+    case "rest":
+      return [
+        t(
+          "O médico receitou repouso. O técnico receitou playoffs.",
+          "Doctor says rest. Coach says playoffs.",
+          "El médico receta descanso. El entrenador, playoffs.",
+        ),
+        t("Recuperar", "Recover", "Recuperar"),
+        t("Forçar", "Push harder", "Arriesgar"),
+        t("Saúde +15", "Health +15", "Salud +15"),
+        t("Acerto +8% · risco", "Aim +8% · risk", "Acierto +8% · riesgo"),
+      ];
+  }
+}
