@@ -1,3 +1,4 @@
+import { effects } from "./technique";
 import { roll } from "./random";
 export const teams =
   "ARI ATL BAL BUF CAR CHI CIN CLE DAL DEN DET GB HOU IND JAX KC LAC LAR LV MIA MIN NE NO NYG NYJ PHI PIT SEA SF TB TEN WAS".split(
@@ -15,7 +16,13 @@ export const positions = [
 ] as const;
 export type Pos = (typeof positions)[number];
 export type Pick = 0 | 1;
-export type Play = { decision?: Pick; prep: Pick; lane: Pick; tick: number };
+export type Play = {
+  action?: number;
+  decision?: Pick;
+  prep: Pick;
+  lane: Pick;
+  tick: number;
+};
 export const sides = (p: Pos) => ["CB", "S", "EDGE"].includes(p);
 export const metric: Record<Pos, string> = {
   QB: "PASS YDS",
@@ -56,9 +63,14 @@ export function situation(s: Start, i: number) {
 }
 export function resolve(s: Start, i: number, p: Play) {
   const { danger, center } = situation(s, i);
-  const trained = p.prep === p.lane;
-  const open = p.lane !== danger;
-  const timed = Math.abs(p.tick - center) <= (trained ? 19 : 11);
+  const { active, trained, evade, extra, bonus } = effects(
+    s.pos,
+    p,
+    center,
+    s.daily,
+  );
+  const open = evade || p.lane !== danger;
+  const timed = Math.abs(p.tick - center) <= (trained ? 19 : 11) + extra;
   const boost =
     !s.daily && p.decision === 1
       ? { mentor: 5, contract: 0, rest: 8 }[dilemma(s, i)]
@@ -66,6 +78,7 @@ export function resolve(s: Start, i: number, p: Play) {
   const chance = Math.min(
     98,
     12 +
+      bonus +
       boost +
       Number(open) * 36 +
       Number(timed) * 31 +
@@ -75,6 +88,7 @@ export function resolve(s: Start, i: number, p: Play) {
   const win = roll(s.seed, s.pos + i + "finish", 100) < chance;
   return {
     win,
+    active,
     open,
     timed,
     trained,

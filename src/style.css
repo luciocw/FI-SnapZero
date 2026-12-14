@@ -93,7 +93,6 @@ button:hover,
 select:hover,
 a:hover {
   border-color: #9cbaff;
-  transform: translateY(-2px);
   filter: brightness(1.1);
 }
 button:active {
@@ -570,4 +569,26 @@ canvas.portrait {
 }
 .timeline :is(th, td):last-child {
   color: #4bead2;
+}
+.gold-zone {
+  position: absolute;
+  inset-block: 0;
+  background: #ffcc35;
+}
+button.technique {
+  background: #242e48;
+  color: #ffd65c;
+  border: 1px solid currentColor;
+  padding: 6px;
+  min-height: 48px;
+  font-size: 16px;
+}
+button.technique:disabled {
+  opacity: 1;
+  color: #fff;
+}
+.technique small {
+  display: block;
+  font-size: 13px;
+  color: #fff;
 }

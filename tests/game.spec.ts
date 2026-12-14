@@ -80,6 +80,13 @@ test("all positions reach retirement without horizontal scrolling", async ({
     for (let i = 0; i < 3; i++) {
       await page.locator(".dilemma button").last().click();
       await page.locator(".row:not(.dilemma) button").first().click();
+      if (i === 1) await expect(page.getByText(/Reencontro/)).toBeVisible();
+      const target = await page
+        .locator(".gold-zone")
+        .evaluate((el) => parseFloat((el as HTMLElement).style.left) + 2);
+      await page.locator("input[type=range]").fill(String(target));
+      await page.locator(".technique").click();
+      await expect(page.locator(".technique")).toContainText("Ativa");
       await page.keyboard.press("1");
       if (i !== 2) await page.getByText(/Continuar/).click();
     }

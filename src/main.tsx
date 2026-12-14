@@ -1,3 +1,5 @@
+import { headline, rival } from "./press";
+import { technique, techniqueWindow } from "./technique";
 import { createRoot } from "react-dom/client";
 import { useRef, useState, useEffect } from "react";
 import { stadium } from "./art";
@@ -137,6 +139,7 @@ function App({ account, expired }: { account: string; expired: boolean }) {
   const [game, G] = useState<Save>(daily(day())),
     [busy, B] = useState(false),
     [prep, P] = useState<Pick>(0);
+  const [action, setAction] = useState<number>();
   const [decision, D] = useState<Pick>(0);
   const [tick, T] = useState(0),
     [paused, H] = useState(
@@ -211,6 +214,8 @@ function App({ account, expired }: { account: string; expired: boolean }) {
     stats = record(game),
     r = stats.results.at(-1),
     final = game.turns.length === limit(game);
+  const [move, hint] = technique(game.pos, t);
+  const zone = techniqueWindow(game.pos, sit.center);
   const kind = dilemma(game, i);
   const trade = kind === "contract" && decision === 1 && !game.daily;
   const team =
@@ -219,6 +224,8 @@ function App({ account, expired }: { account: string; expired: boolean }) {
     !(flight && game.turns.length % rounds(game) === 0)
       ? nextTeam(stats.team)
       : stats.team;
+  const previousClub =
+    trade && rounds(game) === 1 && !flight ? stats.team : rival(game, stats, i);
   const [story, a, b, benefitA, benefitB] = choices(
     t,
     kind,
@@ -260,7 +267,7 @@ function App({ account, expired }: { account: string; expired: boolean }) {
         ...game.turns,
         automatic
           ? { ...simulate(game), prep, decision }
-          : { decision, prep, lane, tick },
+          : { decision, prep, lane, tick, action },
       ],
     };
     G(next);
@@ -282,6 +289,8 @@ function App({ account, expired }: { account: string; expired: boolean }) {
   useEffect(() => {
     function key(e: KeyboardEvent) {
       if (screen !== "play" || e.repeat || flight) return;
+      if (e.key.toLowerCase() === "a" && !game.daily && action === undefined)
+        setAction(tick);
       if (e.key === "1" || e.key === "2") void choose(e.key === "1" ? 0 : 1);
       if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
         H(true);
@@ -632,6 +641,7 @@ function App({ account, expired }: { account: string; expired: boolean }) {
               </small>
               {opts((n) => {
                 P(n);
+                setAction(undefined);
                 T(0);
                 show("play");
               })}
@@ -642,10 +652,16 @@ function App({ account, expired }: { account: string; expired: boolean }) {
               <div className="score">
                 {team} {game.pos === "K" ? 22 : sides(game.pos) ? 27 : 20}{" "}
                 <em>Q4 · 00:03</em> 24{" "}
-                {sit.away === team
-                  ? teams[(teams.indexOf(team) + 1) % 32]
-                  : sit.away}
+                {previousClub ??
+                  (sit.away === team
+                    ? teams[(teams.indexOf(team) + 1) % 32]
+                    : sit.away)}
               </div>
+              {previousClub && (
+                <small>
+                  {t("Reencontro", "Reunion", "Reencuentro")} · {previousClub}
+                </small>
+              )}
               <Field
                 pos={game.pos}
                 danger={sit.danger}
@@ -654,7 +670,11 @@ function App({ account, expired }: { account: string; expired: boolean }) {
                 win={flight ? r!.win : null}
               />
               <small>
-                {training} · {o[prep]} | {t("Risco", "Risk", "Riesgo")} ·{" "}
+                {training} · {o[prep]} |{" "}
+                {game.pos === "K"
+                  ? t("Vento", "Wind", "Viento")
+                  : t("Risco", "Risk", "Riesgo")}{" "}
+                ·{" "}
                 {sit.danger
                   ? t("Direita", "Right", "Derecha")
                   : t("Esquerda", "Left", "Izquierda")}
@@ -670,6 +690,15 @@ function App({ account, expired }: { account: string; expired: boolean }) {
                     "%,#283b61 0)",
                 }}
               >
+                {!game.daily && (
+                  <span
+                    className="gold-zone"
+                    style={{
+                      left: zone.start + "%",
+                      width: zone.end - zone.start + "%",
+                    }}
+                  />
+                )}
                 <i style={{ left: tick + "%" }} />
               </div>
               {paused && (
@@ -687,6 +716,21 @@ function App({ account, expired }: { account: string; expired: boolean }) {
                   {paused ? "Auto" : "II Manual"}
                 </button>
               </div>
+              {!game.daily && (
+                <button
+                  className="technique"
+                  disabled={flight || action !== undefined}
+                  onClick={() => setAction(tick)}
+                >
+                  {action === undefined
+                    ? t("A · No dourado", "A · On gold", "A · En dorado")
+                    : action >= zone.start && action <= zone.end
+                      ? t("✓ Ativa", "✓ Active", "✓ Activa")
+                      : t("× Errou", "× Missed", "× Fallo")}{" "}
+                  · {move}
+                  <small>{hint}</small>
+                </button>
+              )}
               {opts(choose)}
               {!game.daily && (
                 <button
@@ -717,6 +761,14 @@ function App({ account, expired }: { account: string; expired: boolean }) {
               <div className="card">
                 <strong>
                   {o[turn.lane]} · {r.chance}%
+                  {turn.action !== undefined && (
+                    <small>
+                      {move} ·{" "}
+                      {r.active
+                        ? t("Ativa", "Active", "Activa")
+                        : t("Fora do dourado", "Off gold", "Fuera del dorado")}
+                    </small>
+                  )}
                 </strong>
                 <p>
                   {r.open
@@ -766,6 +818,7 @@ function App({ account, expired }: { account: string; expired: boolean }) {
                 year &&
                 game.turns.length % rounds(game) === 0 && (
                   <div className="card">
+                    <strong>{headline(game, stats, t)}</strong>
                     {year.injury && (
                       <small>
                         {t(
@@ -813,6 +866,7 @@ function App({ account, expired }: { account: string; expired: boolean }) {
                   V(r.points);
                   G({ ...game, turns: game.turns.slice(0, -1) });
                   P(turn.prep === 0 ? 1 : 0);
+                  setAction(undefined);
                   T(0);
                   Q("");
                   show("play");

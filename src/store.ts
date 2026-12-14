@@ -15,6 +15,7 @@ export const schema = z
       .array(
         z.object({
           decision: bit.optional(),
+          action: z.number().int().min(0).max(100).optional(),
           prep: bit,
           lane: bit,
           tick: z.number().int().min(0).max(100),

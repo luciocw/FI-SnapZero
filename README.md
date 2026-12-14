@@ -52,7 +52,7 @@ O protótipo usa IndexedDB local, sem sincronização. Para levar uma carreira a
 
 Os desafios usam a data de Brasília. Links de revanche incluem a data ou a semente, a posição e a origem do Expresso, sem nome ou comandos. Compartilhe links a partir de uma página hospedada. Arquivos abertos por file:// funcionam localmente e seus endereços ficam restritos ao próprio dispositivo.
 
-Nesta etapa a duração das carreiras é experimental. As posições compartilham controles de direção e tempo. O ranking oficial, a sincronização de saves, as medições em aparelhos físicos e a validação com jogadores continuam pendentes.
+Nesta etapa a duração das carreiras é experimental. As posições compartilham controles de direção e tempo e oferecem técnicas próprias. O ranking oficial, a sincronização de saves, as medições em aparelhos físicos e a validação com jogadores continuam pendentes.
 
 ## Versão 0.2.0
 
@@ -60,3 +60,22 @@ Nesta etapa a duração das carreiras é experimental. As posições compartilha
 - Em partidas de carreira, **Simular lance** usa a preparação escolhida e delega a execução ao motor. O desafio diário continua manual.
 - A FI envia um identificador local derivado por SHA-256 em `scope` junto de `member`. Cada conta retoma seu próprio modo Completo. O Expresso e o desafio continuam compartilhados pelo navegador. Isso separa as telas de cada conta, sem criptografar os arquivos locais. Saves completos antigos sem identificação de dono ficam preservados na chave antiga, fora da galeria. Para transferi-los, use o JSON exportado pela versão de origem.
 - Para o ensaio do ranking, execute `npm run bench`. O verificador e o SQL são locais. Nenhum servidor online recebe resultados.
+
+## Versão 0.3.0
+
+Nas carreiras, pressione **A** ou toque na ação especial quando a barra passar pelo dourado. Depois use **1** ou **2** no verde. Cada lance permite uma tentativa de técnica. Em modo manual, ajuste o cursor antes de cada ação. O desafio diário mantém as regras originais.
+
+| Posição | Técnica | Efeito quando ativada |
+| --- | --- | --- |
+| QB | Finta de passe | Libera o alvo treinado |
+| WR | Corte seco | Amplia a janela na rota profunda |
+| RB | Mudança de direção | Preserva o treino ao trocar de lado |
+| TE | Bloqueio duplo | Neutraliza a pressão no bloqueio |
+| EDGE | Explosão no snap | Soma até 15 pontos percentuais à chance no início da janela |
+| CB | Leitura do QB | Neutraliza a pressão na antecipação |
+| S | Recuo | Amplia o limite para uma cobertura tardia |
+| K | Ajuste ao vento | Compensa o desvio quando a força está a até seis unidades do centro |
+
+Após uma transferência, o antigo clube volta no último lance de cada ano até a próxima troca. As manchetes reagem ao resultado. A retrospectiva inclui conquistas locais. O Hall da Fama exige dois títulos e pelo menos uma temporada com confiança de 85 ou mais.
+
+O workflow de Pages testa e compila a cada push na main. A publicação contém apenas o build estático e não requer credenciais da FI. Os saves são locais por origem. Para levar o Expresso do Pages à FI, use exportação e importação de JSON.

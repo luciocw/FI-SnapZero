@@ -1,6 +1,6 @@
 # Plano de ação do Snap Zero
 
-**Estado da versão 0.2.0** — Expresso, desafio diário e carreira completa jogáveis. Integração em revisão na rota `/games/snap-zero-arcade`. Galeria e comparação de decisões implementadas. As oito posições ainda compartilham controles. Faltam validação de sessão real, testes físicos, piloto e medições no provedor. Os prazos originais abaixo são estimativas. Caixas abertas incluem etapas parcialmente executadas.
+**Estado da versão 0.3.0** — Expresso, desafio diário e carreira completa jogáveis. Integração em revisão na rota `/games/snap-zero-arcade`. Galeria e comparação de decisões implementadas. As oito posições têm técnicas distintas com controles compartilhados. A prévia pública no GitHub Pages inclui Expresso e desafio diário. Faltam validação de sessão real, testes físicos, piloto e medições no provedor. Os prazos originais abaixo são estimativas. Caixas abertas incluem etapas parcialmente executadas.
 
 ### Ensaio de equilíbrio
 

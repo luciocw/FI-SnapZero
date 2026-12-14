@@ -1,3 +1,4 @@
+import { honors } from "./press";
 import { useEffect, useRef, useState } from "react";
 import {
   alternate,
@@ -89,6 +90,9 @@ export function Legacy({ save, t }: { save: Save; t: T }) {
         {t("Melhor ano", "Peak year", "Mejor año")} · {peak.team} · {peak.stat}{" "}
         {metric[save.pos]}
       </small>
+      {honors(record(save), t).map((label) => (
+        <small key={label}>★ {label}</small>
+      ))}
       {years.map((y, i) => (
         <div className="season" key={i}>
           <b>
