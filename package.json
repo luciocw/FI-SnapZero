@@ -1,6 +1,6 @@
 {
   "name": "@luciocw/snap-zero",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "format": "prettier --write src tests *.ts",
     "portable": "vite build --config vite.portable.ts",
-    "pack:beta": "npm run portable && node scripts/pack.mjs && npm pack ./dist/package --pack-destination dist"
+    "pack:game": "npm run portable && node scripts/pack.mjs && npm pack ./dist/package --pack-destination dist"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",

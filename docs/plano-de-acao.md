@@ -44,7 +44,7 @@ A tela final oferece **Jogar a outra escolha**. A defesa e as condições inicia
 | M5 | Jogar a carreira completa nas oito posições | M4 e testes com jogadores | Estimar após M2 |
 | M6 | Disputar o ranking oficial com conta FI | M3 e validação de custo e integridade | Estimar após teste de infraestrutura |
 
-¹ Dias de trabalho de uma pessoa em dedicação integral, com arte provisória até M2. São 24–38 dias até a beta integrada, sem contar espera por participantes, produção artística final ou mudanças grandes de escopo. Reestimar no fim de M1 e M2. M5 e M6 podem avançar separadamente. O ranking não condiciona o lançamento da carreira local.
+¹ Dias de trabalho de uma pessoa em dedicação integral, com arte provisória até M2. São 24–38 dias até a primeira versão integrada, sem contar espera por participantes, produção artística final ou mudanças grandes de escopo. Reestimar no fim de M1 e M2. M5 e M6 podem avançar separadamente. O ranking não condiciona o lançamento da carreira local.
 
 ## M0 · Preparar o projeto independente
 
@@ -82,7 +82,7 @@ A tela final oferece **Jogar a outra escolha**. A defesa e as condições inicia
 
 **Aceite.** Dois dispositivos abrem o mesmo cenário pelo link. Testar a virada do dia, troca de idioma e aparelho sem recurso de compartilhamento nativo. O desafio continua jogável se os serviços online falharem.
 
-## M4 · Beta opcional na Fantasy Intel
+## M4 · Integração opcional com a Fantasy Intel
 
 - [ ] **SZ-15** Publicar uma versão fixa do pacote, seguindo a integração do Breakaway. Expor montagem, desmontagem, idioma, tema, saída e compartilhamento. Deixar credenciais e decisões de autorização no servidor.
 - [ ] **SZ-16** Integrar em uma rota de teste na FI, mantendo o jogo atual acessível. Isolar chaves de armazenamento. Com saves sintéticos antigos, validar migração em cópia. Se não houver equivalência, oferecer a conclusão da carreira na versão anterior. Integrar a sessão FI. Verificar que visitantes podem concluir o Expresso, que iniciar ou retomar o Completo exige login gratuito e que uma sessão expirada preserva o progresso até a reautenticação.

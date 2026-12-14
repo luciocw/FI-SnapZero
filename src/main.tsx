@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { useRef, useState, useEffect } from "react";
 import { stadium } from "./art";
+import { Portrait, Legacy } from "./Legacy";
 import { Field } from "./Field";
 import { I, type Icon } from "./icons";
 import {
@@ -391,7 +392,7 @@ function App() {
               "bolt",
               t("Expresso", "Express", "Exprés"),
               t("Carreira rápida", "Quick career", "Carrera rápida") +
-                " · 5–10 min",
+                t(" · 3 temporadas", " · 3 seasons", " · 3 temporadas"),
               () => start(false),
               slot.active ? "" : "yellow",
             )}
@@ -405,12 +406,12 @@ function App() {
                   )
                 : t("Completo", "Full career", "Completo"),
               member
-                ? "45–90 min"
+                ? t("8 a 14 temporadas", "8–14 seasons", "8 a 14 temporadas")
                 : t(
                     "Conta FI gratuita",
                     "Free FI account",
                     "Cuenta FI gratuita",
-                  ) + " · 45–90 min",
+                  ),
               () => (member && slot.full ? go(slot.full) : start(true)),
               "purple",
             )}
@@ -531,10 +532,9 @@ function App() {
                   ? "Draft · " + stats.team
                   : training + " · " + stats.team}
               </h2>
-              <div className="scene">
-                <Hero />
-              </div>
+
               <div className="club">
+                <Portrait save={game} team={team} />
                 <b style={{ background: teamColor(team) }}>{team}</b>
                 {cities[teams.indexOf(team)]} · {game.pos} #
                 {(game.seed % 89) + 1}
@@ -710,39 +710,43 @@ function App() {
                   {r.points} PTS
                 </small>
               )}
-              {year && game.turns.length % rounds(game) === 0 && (
-                <div className="card">
-                  {year.injury && (
-                    <small>
-                      {t(
-                        "Lesão · tempo de recuperação",
-                        "Injury · recovery time",
-                        "Lesión · recuperación",
-                      )}
-                    </small>
-                  )}
-                  {year.team} {year.w}–{17 - year.w} · {year.stat}{" "}
-                  {metric[game.pos]} {year.title ? "★" : ""}
-                  {!game.daily && (
-                    <small>
-                      {t("Contrato", "Contract", "Contrato")} ${year.salary}M ·{" "}
-                      {t("Saúde", "Health", "Salud")} {year.health} ·{" "}
-                      {t("Confiança", "Trust", "Confianza")} {year.trust}
-                    </small>
-                  )}
-                </div>
-              )}
+              {!game.daily &&
+                year &&
+                game.turns.length % rounds(game) === 0 && (
+                  <div className="card">
+                    {year.injury && (
+                      <small>
+                        {t(
+                          "Lesão · tempo de recuperação",
+                          "Injury · recovery time",
+                          "Lesión · recuperación",
+                        )}
+                      </small>
+                    )}
+                    {year.team} {year.w}–{17 - year.w} · {year.stat}{" "}
+                    {metric[game.pos]} {year.title ? "★" : ""}
+                    {!game.daily && (
+                      <small>
+                        {t("Contrato", "Contract", "Contrato")} ${year.salary}M
+                        · {t("Saúde", "Health", "Salud")} {year.health} ·{" "}
+                        {t("Confiança", "Trust", "Confianza")} {year.trust}
+                      </small>
+                    )}
+                  </div>
+                )}
               {final ? (
                 <>
+                  <Legacy save={game} t={t} />
                   <strong>
-                    {stats.score} PTS · {stats.titles} ★{" "}
+                    {stats.score} PTS{" "}
+                    {!game.daily && <span>· {stats.titles} ★</span>}{" "}
                     {!game.daily && year && <span> · ${year.earnings}M</span>}{" "}
                     {saved ? "✓" : ""}
                   </strong>
                   <div className="row">
                     <button onClick={() => card(game)}>↓ PNG</button>
                     <button className="yellow" onClick={() => share(game)}>
-                      {t("Compartilhar", "Share", "Compartir")} ↗
+                      {t("Compartilhar", "Share", "Compartir")}
                     </button>
                   </div>
                   {sharing && <small>{sharing}</small>}
@@ -880,7 +884,7 @@ function App() {
           )}
         </section>
       )}
-      <footer>★ &nbsp; SNAP ZERO &nbsp; / &nbsp; BETA 01 &nbsp; ★</footer>
+      <footer>★ &nbsp; SNAP ZERO &nbsp; ★</footer>
     </main>
   );
 }

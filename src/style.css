@@ -491,3 +491,52 @@ aside {
     display: none;
   }
 }
+
+.row:has(.yellow) button:first-child {
+  flex: 0 0 31%;
+}
+.row:has(.yellow) button {
+  font-size: clamp(16px, 5vw, 20px);
+}
+canvas.portrait {
+  width: 54px;
+  height: 54px;
+  border: 2px solid #445c8e;
+  animation: arrive 0.28s steps(5);
+}
+.recap {
+  padding: 9px 12px;
+  background: #172749;
+}
+.recap summary {
+  cursor: pointer;
+  color: var(--gold);
+}
+.recap .club {
+  margin: 12px 0;
+}
+.season {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr;
+  padding: 5px 0;
+  border-bottom: 1px solid #ffffff18;
+  font-size: 15px;
+}
+.season span:last-child {
+  text-align: right;
+}
+@keyframes arrive {
+  from {
+    transform: translateY(-8px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  canvas.portrait {
+    animation: none;
+  }
+}
